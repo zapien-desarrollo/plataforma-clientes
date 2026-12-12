@@ -25,7 +25,6 @@ export type Database = {
           id: string
           link_drive: string | null
           mantenimiento_activo: boolean
-          moneda: Database["public"]["Enums"]["moneda"]
           nombre: string
           nombre_tienda: string
           plan_id: string
@@ -46,7 +45,6 @@ export type Database = {
           id?: string
           link_drive?: string | null
           mantenimiento_activo?: boolean
-          moneda?: Database["public"]["Enums"]["moneda"]
           nombre: string
           nombre_tienda: string
           plan_id: string
@@ -66,7 +64,6 @@ export type Database = {
           id?: string
           link_drive?: string | null
           mantenimiento_activo?: boolean
-          moneda?: Database["public"]["Enums"]["moneda"]
           nombre?: string
           nombre_tienda?: string
           plan_id?: string
@@ -263,10 +260,6 @@ export type Database = {
           mantenimiento_incluido: boolean
           nombre: string
           orden: number
-          precio_ars: number | null
-          precio_mensual_ars: number | null
-          precio_mensual_usd: number | null
-          precio_usd: number | null
           resumen: string
           updated_at: string
         }
@@ -278,10 +271,6 @@ export type Database = {
           mantenimiento_incluido: boolean
           nombre: string
           orden: number
-          precio_ars?: number | null
-          precio_mensual_ars?: number | null
-          precio_mensual_usd?: number | null
-          precio_usd?: number | null
           resumen?: string
           updated_at?: string
         }
@@ -292,10 +281,6 @@ export type Database = {
           mantenimiento_incluido?: boolean
           nombre?: string
           orden?: number
-          precio_ars?: number | null
-          precio_mensual_ars?: number | null
-          precio_mensual_usd?: number | null
-          precio_usd?: number | null
           resumen?: string
           updated_at?: string
         }
@@ -493,7 +478,6 @@ export type Database = {
         | "carga_productos"
         | "revision"
         | "publicada"
-      moneda: "ARS" | "USD"
       plataforma: "tiendanube" | "shopify" | "woocommerce"
       rol: "admin" | "equipo" | "cliente"
       tipo_pendiente:
@@ -644,7 +628,6 @@ export const Constants = {
         "revision",
         "publicada",
       ],
-      moneda: ["ARS", "USD"],
       plataforma: ["tiendanube", "shopify", "woocommerce"],
       rol: ["admin", "equipo", "cliente"],
       tipo_pendiente: [

@@ -21,12 +21,6 @@ export const PLATAFORMA_TEXTO: Record<Enums["plataforma"], string> = {
   woocommerce: "WooCommerce",
 };
 
-export const MONEDAS = Constants.public.Enums.moneda;
-export const MONEDA_TEXTO: Record<Enums["moneda"], string> = {
-  ARS: "Pesos (Argentina)",
-  USD: "Dólares (resto)",
-};
-
 /** Fecha "2026-01-15" → "15/01/2026" sin corrimientos de zona horaria. */
 export function fechaCorta(iso: string | null | undefined): string {
   if (!iso) return "";

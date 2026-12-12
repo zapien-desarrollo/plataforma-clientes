@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BotonSalir } from "@/components/marco/boton-salir";
+import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Logo } from "@/components/ui/logo";
 import { getAcceso } from "@/lib/auth";
 import { fechaCorta } from "@/lib/catalogo";
+import { linkWhatsapp, mensajeMantenimiento } from "@/lib/planes";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Tu acceso venció" };
 
@@ -26,6 +29,16 @@ export default function PaginaAccesoVencido() {
 async function Contenido() {
   const acceso = await getAcceso();
   if (!acceso || acceso.tiene_acceso) redirect("/");
+  // Con el acceso vencido puede que RLS no le muestre su ficha: sin ficha, el mensaje va sin nombre.
+  const supabase = await createClient();
+  const { data: cliente } = await supabase
+    .from("clientes")
+    .select("nombre, nombre_tienda")
+    .eq("id", acceso.cliente_id)
+    .maybeSingle();
+  const whatsapp = linkWhatsapp(
+    cliente ? mensajeMantenimiento(cliente) : "Hola, quiero activar el mantenimiento de mi tienda. ¿Cómo seguimos?",
+  );
 
   return (
     <>
@@ -45,11 +58,11 @@ async function Contenido() {
           <li>— Los cambios de fotos, precios y banners.</li>
         </ul>
       </div>
-      <p>
-        Para seguir viendo los tutoriales y hablar con soporte, activá el mantenimiento. Escribile a Zapien por el
-        mismo medio con el que contrataste tu tienda y lo activamos.
-      </p>
-      <div>
+      <p>Para seguir viendo los tutoriales y hablar con soporte, activá el mantenimiento.</p>
+      <div className="flex flex-wrap items-center gap-5">
+        <ButtonLink href={whatsapp} target="_blank" rel="noopener noreferrer">
+          Activar el mantenimiento por WhatsApp
+        </ButtonLink>
         <BotonSalir />
       </div>
     </>

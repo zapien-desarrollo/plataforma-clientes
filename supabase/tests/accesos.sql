@@ -281,7 +281,7 @@ begin
     insert into public.tutoriales (titulo, youtube_id, publicado) values ('Intruso', 'ZZZZZZZZZZZ', true);
   exception when insufficient_privilege then ok := true;
   end;
-  update public.planes set precio_ars = 1 where id = 'tienda';
+  update public.planes set resumen = 'cambiado' where id = 'tienda';
   get diagnostics n = row_count;
   update public.preguntas set texto = 'cambiado';
   get diagnostics n2 = row_count;

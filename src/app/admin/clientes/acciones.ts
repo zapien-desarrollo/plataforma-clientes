@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh, revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
-import { ETAPAS, MONEDAS, PLATAFORMAS } from "@/lib/catalogo";
+import { ETAPAS, PLATAFORMAS } from "@/lib/catalogo";
 import type { Database } from "@/lib/database.types";
 import { pendientesIniciales } from "@/lib/pendientes-iniciales";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -53,10 +53,6 @@ function leerCliente(fd: FormData, { conEmail, conEtapa }: { conEmail: boolean; 
   const plataforma = texto(fd, "plataforma");
   if (PLATAFORMAS.includes(plataforma as never)) datos.plataforma = plataforma as ClienteInsert["plataforma"];
   else errores.plataforma = "Elegí la plataforma de la tienda.";
-
-  const moneda = texto(fd, "moneda");
-  if (MONEDAS.includes(moneda as never)) datos.moneda = moneda as ClienteInsert["moneda"];
-  else errores.moneda = "Elegí la moneda.";
 
   if (conEmail) {
     datos.email = texto(fd, "email").toLowerCase();
