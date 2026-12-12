@@ -51,12 +51,18 @@ Comandos: `npm run dev`, `npm run build`, `npm run lint`.
 Se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las tres
 (`gh` CLI para GitHub, y los conectores MCP de Vercel y Supabase).
 
-- **GitHub:** repo privado `zapien-desarrollo/plataforma-clientes`. Se trabaja en ramas y se entra a
+- **GitHub:** repo **público** `zapien-desarrollo/plataforma-clientes` (público para poder usar el plan
+  Hobby de Vercel). Nunca subir claves, datos de clientes ni precios. Se trabaja en ramas y se entra a
   `main` por pull request. Commits y push solo cuando el dueño lo pide.
-- **Vercel:** hosting y deploys. Cada PR genera un preview; `main` es producción. Por ahora se usa
-  la dirección gratuita de Vercel (`*.vercel.app`), sin dominio propio.
-  Las variables de entorno se cargan en Vercel, nunca en el repo.
-- **Supabase:** base de datos Postgres, autenticación y archivos chicos (adjuntos del chat).
+- **Vercel:** proyecto `plataforma-clientes` en el equipo `josequispe-freelance` (plan Hobby), conectado
+  al repo. Cada PR genera un preview; `main` es producción. Funciones en `gru1` (São Paulo, junto a la base).
+  Por ahora se usa la dirección gratuita de Vercel (`*.vercel.app`), sin dominio propio.
+  Las variables de entorno se cargan en Vercel, nunca en el repo (ver `.env.example`); para traerlas
+  al local: `vercel env pull`. El conector MCP de Vercel no tiene permiso de escritura en este equipo:
+  para crear o cambiar cosas usar la CLI `vercel` con `--scope josequispe-freelance`.
+- **Supabase:** proyecto `plataforma-clientes` (ref `ejlzblmbuaqiesoilsio`, región `sa-east-1`, plan gratuito)
+  en la organización `josequispe9`. Base de datos Postgres, autenticación y archivos chicos (adjuntos del chat).
+  Con el plan gratuito el proyecto se pausa tras una semana sin uso: pasar a Pro antes de sumar clientes reales.
   - Los cambios de esquema van como migraciones versionadas en el repo (`supabase/migrations/`),
     no como cambios sueltos en el panel. Probar en local o en una rama de Supabase antes de producción.
   - **Row Level Security activado en todas las tablas** con datos de clientes.
