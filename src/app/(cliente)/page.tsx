@@ -60,7 +60,11 @@ async function Contenido() {
             {pendientes[0].descripcion && <p className="text-muted">{pendientes[0].descripcion}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <ButtonLink href="/pendientes">Ver mis pendientes</ButtonLink>
+            {pendientes[0].tipo === "formulario" ? (
+              <ButtonLink href="/pendientes/formulario">Completar mis datos</ButtonLink>
+            ) : (
+              <ButtonLink href="/pendientes">Ver mis pendientes</ButtonLink>
+            )}
             {pendientes.length > 1 && (
               <span className="text-[0.88rem] text-muted">
                 {pendientes.length === 2 ? "Te queda 1 pendiente más." : `Te quedan ${pendientes.length - 1} pendientes más.`}

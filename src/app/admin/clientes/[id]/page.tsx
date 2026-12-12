@@ -11,6 +11,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { guardarCliente, reenviarInvitacion } from "../acciones";
 import { FormCliente } from "../form-cliente";
+import { PendientesCliente } from "../../pendientes/pendientes-cliente";
 import { BotonInvitacion } from "./boton-invitacion";
 
 export const metadata: Metadata = { title: "Ficha de cliente" };
@@ -35,10 +36,18 @@ async function Ficha({ params, searchParams }: Pick<PageProps<"/admin/clientes/[
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const supabase = await createClient();
-  const [{ data: cliente }, { data: planes }] = await Promise.all([
-    supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
-    supabase.from("planes").select("id, nombre").order("orden"),
-  ]);
+  const [{ data: cliente }, { data: planes }, { data: pendientes }, { data: tutoriales }, { data: respuestas }] =
+    await Promise.all([
+      supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
+      supabase.from("planes").select("id, nombre").order("orden"),
+      supabase
+        .from("pendientes")
+        .select("id, tipo, titulo, descripcion, tutorial_id, estado, completado_at")
+        .eq("cliente_id", id)
+        .order("orden"),
+      supabase.from("tutoriales").select("id, titulo").order("titulo"),
+      supabase.from("respuestas").select("valor, updated_at, preguntas(texto, orden)").eq("cliente_id", id),
+    ]);
   if (!cliente) notFound();
 
   const invitacion = await estadoInvitacion(cliente.usuario_id);
@@ -68,6 +77,21 @@ async function Ficha({ params, searchParams }: Pick<PageProps<"/admin/clientes/[
         )}
       </section>
 
+      <section aria-labelledby="titulo-pendientes" className="flex flex-col gap-4">
+        <h2 id="titulo-pendientes" className="text-[1.25rem] font-semibold">
+          Pendientes
+        </h2>
+        <PendientesCliente clienteId={cliente.id} pendientes={pendientes ?? []} tutoriales={tutoriales ?? []} />
+      </section>
+
+      <section aria-labelledby="titulo-respuestas" className="flex flex-col gap-4">
+        <h2 id="titulo-respuestas" className="text-[1.25rem] font-semibold">
+          Datos del formulario
+        </h2>
+        <Respuestas respuestas={respuestas ?? []} />
+      </section>
+
+      <h2 className="text-[1.25rem] font-semibold">Datos del cliente</h2>
       <FormCliente
         accion={guardarCliente.bind(null, cliente.id)}
         planes={planes ?? []}
@@ -121,4 +145,28 @@ function EstadoCuenta({ estado }: { estado: Invitacion }) {
     default:
       return <span className="text-[0.88rem] text-muted">No se puede ver el estado: falta la clave secreta en el servidor.</span>;
   }
+}
+
+type Respuesta = { valor: string; updated_at: string; preguntas: { texto: string; orden: number } | null };
+
+function Respuestas({ respuestas }: { respuestas: Respuesta[] }) {
+  const conValor = respuestas
+    .filter((r) => r.valor.trim() && r.preguntas)
+    .sort((a, b) => a.preguntas!.orden - b.preguntas!.orden);
+  if (!conValor.length) return <p className="text-muted">Todavía no cargó datos.</p>;
+  const ultima = conValor.map((r) => r.updated_at).sort().at(-1);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <dl className="grid rounded-brand border border-line bg-surface sm:grid-cols-[minmax(0,14rem)_1fr]">
+        {conValor.map((r) => (
+          <div key={r.preguntas!.texto} className="contents">
+            <dt className="border-b border-line px-5 pt-3 text-[0.85rem] text-muted sm:pb-3">{r.preguntas!.texto}</dt>
+            <dd className="border-b border-line px-5 pb-3 text-[0.92rem] break-words whitespace-pre-line sm:pt-3">{r.valor}</dd>
+          </div>
+        ))}
+      </dl>
+      {ultima && <p className="text-[0.82rem] text-muted">Último cambio el {fechaAr(ultima)}.</p>}
+    </div>
+  );
 }

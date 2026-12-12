@@ -11,7 +11,13 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
         inicio="/admin"
         menu={
           <Suspense>
-            <MenuSecciones raiz="/admin" items={[{ href: "/admin", texto: "Clientes" }]} />
+            <MenuSecciones
+              raiz="/admin"
+              items={[
+                { href: "/admin", texto: "Clientes" },
+                { href: "/admin/preguntas", texto: "Preguntas" },
+              ]}
+            />
           </Suspense>
         }
         cuenta={

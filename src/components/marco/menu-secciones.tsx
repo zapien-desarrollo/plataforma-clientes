@@ -9,7 +9,12 @@ export type ItemMenu = { href: string; texto: string };
 /** Menú principal. La página actual va marcada con aria-current y una línea dorada. */
 export function MenuSecciones({ items, raiz }: { items: ItemMenu[]; raiz: string }) {
   const ruta = usePathname();
-  const actual = (href: string) => (href === raiz ? ruta === raiz : ruta === href || ruta.startsWith(`${href}/`));
+  const coincide = (href: string) => ruta === href || ruta.startsWith(`${href}/`);
+  // La raíz se marca en sus subpáginas (ej. /admin/clientes/…) si ningún otro item las reclama.
+  const actual = (href: string) =>
+    href === raiz
+      ? ruta === raiz || (raiz !== "/" && coincide(raiz) && !items.some((i) => i.href !== raiz && coincide(i.href)))
+      : coincide(href);
 
   return (
     <nav aria-label="Secciones">
