@@ -30,6 +30,7 @@ export type Database = {
           plan_id: string
           plataforma: Database["public"]["Enums"]["plataforma"]
           rubro: string | null
+          tipo_trabajo: Database["public"]["Enums"]["tipo_trabajo"]
           updated_at: string
           url_admin_tienda: string | null
           url_tienda: string | null
@@ -50,6 +51,7 @@ export type Database = {
           plan_id: string
           plataforma: Database["public"]["Enums"]["plataforma"]
           rubro?: string | null
+          tipo_trabajo?: Database["public"]["Enums"]["tipo_trabajo"]
           updated_at?: string
           url_admin_tienda?: string | null
           url_tienda?: string | null
@@ -69,6 +71,7 @@ export type Database = {
           plan_id?: string
           plataforma?: Database["public"]["Enums"]["plataforma"]
           rubro?: string | null
+          tipo_trabajo?: Database["public"]["Enums"]["tipo_trabajo"]
           updated_at?: string
           url_admin_tienda?: string | null
           url_tienda?: string | null
@@ -300,6 +303,7 @@ export type Database = {
           plataformas: Database["public"]["Enums"]["plataforma"][] | null
           texto: string
           tipo: Database["public"]["Enums"]["tipo_pregunta"]
+          tipos_trabajo: Database["public"]["Enums"]["tipo_trabajo"][] | null
           updated_at: string
         }
         ComputedFields: never
@@ -316,6 +320,7 @@ export type Database = {
           plataformas?: Database["public"]["Enums"]["plataforma"][] | null
           texto: string
           tipo?: Database["public"]["Enums"]["tipo_pregunta"]
+          tipos_trabajo?: Database["public"]["Enums"]["tipo_trabajo"][] | null
           updated_at?: string
         }
         Update: {
@@ -331,6 +336,7 @@ export type Database = {
           plataformas?: Database["public"]["Enums"]["plataforma"][] | null
           texto?: string
           tipo?: Database["public"]["Enums"]["tipo_pregunta"]
+          tipos_trabajo?: Database["public"]["Enums"]["tipo_trabajo"][] | null
           updated_at?: string
         }
         Relationships: [
@@ -485,6 +491,7 @@ export type Database = {
         | "fotos_drive"
         | "acceso_colaborador"
         | "otro"
+      tipo_trabajo: "tienda_nueva" | "rediseno"
       tipo_pregunta:
         | "texto"
         | "texto_largo"
@@ -636,6 +643,7 @@ export const Constants = {
         "acceso_colaborador",
         "otro",
       ],
+      tipo_trabajo: ["tienda_nueva", "rediseno"],
       tipo_pregunta: [
         "texto",
         "texto_largo",

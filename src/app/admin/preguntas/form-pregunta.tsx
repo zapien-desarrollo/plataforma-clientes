@@ -64,6 +64,15 @@ export function FormPregunta({
           {(p) => <Textarea {...p} name="opciones" defaultValue={v?.opciones ?? pregunta?.opciones?.join("\n") ?? ""} />}
         </Field>
       )}
+      <Field label="Para quién" hint="Por ejemplo, lo que solo sirve para armar una tienda de cero va en “Solo tiendas nuevas”.">
+        {(p) => (
+          <Select {...p} name="para" defaultValue={v?.para ?? pregunta?.tipos_trabajo?.[0] ?? "todos"}>
+            <option value="todos">Todos los clientes</option>
+            <option value="tienda_nueva">Solo tiendas nuevas</option>
+            <option value="rediseno">Solo rediseños (ya tienen tienda)</option>
+          </Select>
+        )}
+      </Field>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-[0.88rem] font-medium">Plataformas</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

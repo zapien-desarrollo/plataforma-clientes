@@ -14,6 +14,12 @@ export const ETAPA_TEXTO: Record<Enums["etapa"], string> = {
   publicada: "Publicada",
 };
 
+export const TIPOS_TRABAJO = Constants.public.Enums.tipo_trabajo;
+export const TIPO_TRABAJO_TEXTO: Record<Enums["tipo_trabajo"], string> = {
+  tienda_nueva: "Tienda nueva",
+  rediseno: "Rediseño (ya tiene tienda)",
+};
+
 export const PLATAFORMAS = Constants.public.Enums.plataforma;
 export const PLATAFORMA_TEXTO: Record<Enums["plataforma"], string> = {
   tiendanube: "Tiendanube",

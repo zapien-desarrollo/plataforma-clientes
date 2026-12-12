@@ -89,7 +89,8 @@ Tablas en `public`: `planes`, `perfiles` (rol de cada usuario), `clientes` (un c
 
 **Todas las reglas de acceso están en `supabase/migrations/*_accesos.sql`.** Funciones internas
 (esquema `private`, no expuesto): `tiene_acceso`, `acceso_vence_el`, `orden_plan_efectivo`,
-`mi_contexto`, `mi_cliente_id`, `recurso_visible`, `es_staff`. Si cambia una regla de negocio
+`mi_contexto`, `mi_cliente_id`, `recurso_visible`, `es_staff`, `pregunta_aplica`, `pregunta_visible`,
+`faltan_respuestas`. Si cambia una regla de negocio
 (por ejemplo, los 30 días), se cambia ahí y en ningún otro lado.
 
 Funciones que usa la app (`supabase.rpc(...)`):
@@ -104,6 +105,11 @@ Cómo funciona:
 - Para hacer admin a alguien: `update public.perfiles set rol = 'admin' where id = '<uuid>'` (SQL, como dueño).
 - Un plan con mensualidad y `mantenimiento_activo = false` cuenta como Tienda (`plan_efectivo`).
 - Al pasar un cliente a `publicada` se guarda sola la `fecha_entrega`.
+- Cada cliente tiene un **tipo de trabajo** (`tienda_nueva` o `rediseno`) y cada pregunta puede ser
+  para todos (`tipos_trabajo` null) o solo para uno de los dos.
+- Si cambian el plan, el mantenimiento, la plataforma o el tipo de trabajo y le faltan respuestas
+  obligatorias, un trigger le abre (o reabre) el pendiente del formulario. Al subir de plan, la app
+  le suma los pendientes del plan nuevo (`src/lib/pendientes-iniciales.ts`).
 - Los precios no se guardan en la plataforma (ni en la base ni en el repo): los cambios de plan se
   hablan con Zapien. En la base solo está qué incluye cada plan (`planes.incluye`).
 
@@ -114,7 +120,7 @@ Los mails salen por SMTP propio: el Gmail del dueño con una contraseña de apli
 panel de Supabase (Authentication → Emails → SMTP Settings), nunca en el repo. Para cambiar el remitente
 (por ejemplo, a Resend con un dominio propio) se cambia ahí, sin tocar el código.
 
-**Prueba de accesos:** `supabase/tests/accesos.sql` (55 verificaciones). Se corre con `execute_sql`
+**Prueba de accesos:** `supabase/tests/accesos.sql` (61 verificaciones). Se corre con `execute_sql`
 o pegándola en el SQL Editor de Supabase, y siempre deshace todo; tiene que terminar en `PRUEBAS OK`.
 No usa `DELETE`: el conector de Supabase pide confirmación para borrar y la rechaza. Correrla después de cada cambio en
 las reglas de acceso, y sumarle casos cuando se agreguen tablas o funciones.
@@ -200,7 +206,8 @@ siguiente y el vencimiento si corresponde. "Pedir este plan por WhatsApp" abre W
 ## Formulario de onboarding
 
 Las preguntas se guardan **en la base, no en el código**, para poder cambiarlas desde el admin. Cada
-una tiene tipo, si es obligatoria, plan mínimo, plataformas y orden. Lo que ya cargó el admin en el
+una tiene tipo, si es obligatoria, plan mínimo, plataformas, para quién (tienda nueva, rediseño o
+todos) y orden. Lo que ya cargó el admin en el
 alta no se le vuelve a preguntar al cliente.
 
 Preguntas provisorias (el dueño las va a terminar de definir): razón social, CUIT, condición frente

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Encabezado } from "@/components/marco/encabezado";
 import { MenuCuenta } from "@/components/marco/menu-cuenta";
 import { MenuSecciones, type ItemMenu } from "@/components/marco/menu-secciones";
-import { getMiCliente } from "@/lib/cliente";
+import { getMiCliente, getPendientesAbiertos } from "@/lib/cliente";
 import { createClient } from "@/lib/supabase/server";
 
 export default function LayoutCliente({ children }: LayoutProps<"/">) {
@@ -28,6 +28,7 @@ export default function LayoutCliente({ children }: LayoutProps<"/">) {
 
 async function Menu() {
   const { cliente } = await getMiCliente();
+  const pendientes = await getPendientesAbiertos();
   const supabase = await createClient();
   const { count: sinLeer } = await supabase
     .from("mensajes")
@@ -37,8 +38,8 @@ async function Menu() {
     .is("leido_at", null);
   const items: ItemMenu[] = [
     { href: "/", texto: "Inicio" },
-    // Pendientes solo mientras se arma la tienda.
-    ...(cliente.etapa !== "publicada" ? [{ href: "/pendientes", texto: "Pendientes" }] : []),
+    // Pendientes mientras se arma la tienda, o después si hay algo abierto (por ejemplo, al subir de plan).
+    ...(cliente.etapa !== "publicada" || pendientes.length ? [{ href: "/pendientes", texto: "Pendientes" }] : []),
     { href: "/tutoriales", texto: "Tutoriales" },
     { href: "/soporte", texto: "Soporte", contador: sinLeer ?? 0, contadorTexto: "mensajes sin leer" },
   ];

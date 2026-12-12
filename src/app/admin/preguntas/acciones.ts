@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
-import { PLATAFORMAS } from "@/lib/catalogo";
+import { PLATAFORMAS, TIPOS_TRABAJO } from "@/lib/catalogo";
 import { Constants, type Database } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,6 +42,10 @@ export async function guardarPregunta(id: string | null, _prev: EstadoPregunta, 
     plan_minimo: String(fd.get("plan_minimo") ?? ""),
     // Ninguna marcada = todas las plataformas.
     plataformas: plataformas.length && plataformas.length < PLATAFORMAS.length ? plataformas : null,
+    // "todos" = null; si no, solo ese tipo de trabajo.
+    tipos_trabajo: TIPOS_TRABAJO.includes(String(fd.get("para")) as never)
+      ? [String(fd.get("para")) as (typeof TIPOS_TRABAJO)[number]]
+      : null,
     orden: Number.parseInt(String(fd.get("orden") ?? "0"), 10) || 0,
     activa: id ? fd.get("activa") === "on" : true,
   };

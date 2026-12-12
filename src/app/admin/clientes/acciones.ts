@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh, revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
-import { ETAPAS, PLATAFORMAS } from "@/lib/catalogo";
+import { ETAPAS, PLATAFORMAS, TIPOS_TRABAJO } from "@/lib/catalogo";
 import type { Database } from "@/lib/database.types";
 import { pendientesIniciales } from "@/lib/pendientes-iniciales";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -54,6 +54,10 @@ function leerCliente(fd: FormData, { conEmail, conEtapa }: { conEmail: boolean; 
   if (PLATAFORMAS.includes(plataforma as never)) datos.plataforma = plataforma as ClienteInsert["plataforma"];
   else errores.plataforma = "Elegí la plataforma de la tienda.";
 
+  const tipoTrabajo = texto(fd, "tipo_trabajo");
+  if (TIPOS_TRABAJO.includes(tipoTrabajo as never)) datos.tipo_trabajo = tipoTrabajo as ClienteInsert["tipo_trabajo"];
+  else errores.tipo_trabajo = "Elegí si es una tienda nueva o un rediseño.";
+
   if (conEmail) {
     datos.email = texto(fd, "email").toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) errores.email = "Escribí un mail válido.";
@@ -88,7 +92,7 @@ async function invitar(email: string, nombre: string): Promise<string | null> {
   if (!error) return null;
   if (error.code === "email_exists") return "Ese mail ya tiene una cuenta activa: el cliente ya puede ingresar.";
   if (error.code === "email_address_not_authorized") {
-    return "Supabase todavía usa su servidor de mails de prueba, que solo manda a los miembros del equipo. Hay que configurar un SMTP propio.";
+    return "Supabase no aceptó ese mail: revisá que el SMTP propio siga configurado en el panel de Supabase.";
   }
   if (error.status === 429) return "Supabase no dejó mandar más mails por ahora. Probá de nuevo en un rato.";
   return `No se pudo mandar la invitación (${error.message}).`;
@@ -125,8 +129,13 @@ export async function crearCliente(_prev: EstadoCliente, fd: FormData): Promise<
 export async function guardarCliente(id: string, _prev: EstadoCliente, fd: FormData): Promise<EstadoCliente> {
   await requireStaff();
   const supabase = await createClient();
-  const { data: actual } = await supabase.from("clientes").select("usuario_id").eq("id", id).single();
+  const { data: actual } = await supabase
+    .from("clientes")
+    .select("usuario_id, plataforma, planes(orden)")
+    .eq("id", id)
+    .single();
   if (!actual) return { error: "Ese cliente ya no existe." };
+  const formularioAbiertoAntes = await formularioAbierto(id);
 
   const { datos, errores, valores } = leerCliente(fd, { conEmail: !actual.usuario_id, conEtapa: true });
   if (Object.keys(errores).length) return { errores, valores, error: "Revisá los campos marcados." };
@@ -139,9 +148,42 @@ export async function guardarCliente(id: string, _prev: EstadoCliente, fd: FormD
     return { valores, error: "No se pudieron guardar los cambios. Probá de nuevo." };
   }
 
+  // Si sube de plan, se le suman los pendientes del plan nuevo que no tenga (por ejemplo, el
+  // acceso a Meta). Los datos que falten del formulario los pide solo la base (trigger
+  // clientes_pedir_datos_faltantes).
+  const avisos: string[] = [];
+  const { data: planNuevo } = await supabase.from("planes").select("orden").eq("id", datos.plan_id!).single();
+  const ordenAntes = actual.planes?.orden ?? 1;
+  if (planNuevo && planNuevo.orden > ordenAntes) {
+    const antes = new Set(pendientesIniciales(actual.plataforma, ordenAntes).map((p) => p.titulo));
+    const { data: tiene } = await supabase.from("pendientes").select("titulo").eq("cliente_id", id);
+    const yaTiene = new Set((tiene ?? []).map((p) => p.titulo));
+    const nuevos = pendientesIniciales(datos.plataforma!, planNuevo.orden).filter(
+      (p) => p.tipo !== "formulario" && !antes.has(p.titulo) && !yaTiene.has(p.titulo),
+    );
+    if (nuevos.length) {
+      await supabase.from("pendientes").insert(nuevos.map((p) => ({ ...p, cliente_id: id })));
+      avisos.push(nuevos.length === 1 ? "Le sumamos 1 pendiente del plan nuevo." : `Le sumamos ${nuevos.length} pendientes del plan nuevo.`);
+    }
+  }
+  if (!formularioAbiertoAntes && (await formularioAbierto(id))) {
+    avisos.push("Le pedimos los datos del formulario que le faltan.");
+  }
+
   revalidatePath("/admin");
   refresh();
-  return { ok: "Cambios guardados." };
+  return { ok: ["Cambios guardados.", ...avisos].join(" ") };
+}
+
+async function formularioAbierto(clienteId: string) {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("pendientes")
+    .select("id", { count: "exact", head: true })
+    .eq("cliente_id", clienteId)
+    .eq("tipo", "formulario")
+    .eq("estado", "pendiente");
+  return Boolean(count);
 }
 
 export async function reenviarInvitacion(id: string): Promise<EstadoCliente> {
