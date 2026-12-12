@@ -58,6 +58,8 @@ Se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las 
 - **Vercel:** proyecto `plataforma-clientes` en el equipo `josequispe-freelance` (plan Hobby), conectado
   al repo. Cada PR genera un preview; `main` es producción. Funciones en `gru1` (São Paulo, junto a la base).
   Por ahora se usa la dirección gratuita de Vercel, sin dominio propio: https://plataforma-clientes-fawn.vercel.app
+  La landing (`zapien-desarrollo/landing-page-josequispe`) tiene un botón "Acceso clientes" que lleva a
+  `/ingresar`: si cambia la dirección, cambiarlo también ahí.
   Las variables de entorno se cargan en Vercel, nunca en el repo (ver `.env.example`); para traerlas
   al local: `vercel env pull`. El conector MCP de Vercel no tiene permiso de escritura en este equipo:
   para crear o cambiar cosas usar la CLI `vercel` con `--scope josequispe-freelance`.
@@ -179,7 +181,7 @@ del formulario, pendiente) guarda su **plan mínimo** y las **plataformas** a la
 
 | Sección | Qué tiene |
 |---|---|
-| **Inicio** | Bienvenida con su nombre y el de su tienda. El próximo paso arriba de todo y la etapa de la tienda en una barra de progreso. Una vez publicada, accesos rápidos: link a la tienda, al panel de administración y dominio. |
+| **Inicio** | Bienvenida con su nombre, el de su tienda y su plan. La primera vez se abre la bienvenida animada (`docs/BIENVENIDA.md`). El próximo paso arriba de todo y la etapa de la tienda en una barra de progreso. Una vez publicada, accesos rápidos: link a la tienda, al panel de administración y dominio. |
 | **Pendientes** | Formulario de datos, subir fotos de productos (botón a su carpeta de Drive + "Ya subí las fotos") y accesos para dar como colaborador. Solo mientras se arma la tienda; después sale del menú. |
 | **Tutoriales** | Videos de YouTube filtrados por plan y plataforma. Los de planes superiores, con candado. |
 | **Soporte** | Chat con Zapien, con adjuntos y aviso de horario. Con mantenimiento, botón **"Pedir un cambio"**: el pedido queda marcado con estado (recibido, en curso, listo). |

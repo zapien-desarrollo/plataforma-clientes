@@ -4,6 +4,10 @@ Encargo: diseñar la bienvenida que ve cada cliente la **primera vez** que entra
 clientes de Zapien. Es una pieza corta, animada y personalizada, que agradece, le recuerda su plan y
 le muestra dónde está cada cosa.
 
+> **Estado:** implementada (PR #14 y #15). Código en `src/components/bienvenida/`, animaciones en
+> `src/app/globals.css`, prueba con datos de ejemplo en `/muestrario/bienvenida`. Se guarda que ya
+> se vio en `perfiles.bienvenida_vista_at` (`marcar_bienvenida_vista()`).
+
 ## Contexto
 
 Zapien crea o rediseña tiendas online (Tiendanube, Shopify o WooCommerce). Cuando contrata, el
