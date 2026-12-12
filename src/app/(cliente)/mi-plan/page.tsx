@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { fechaCorta } from "@/lib/catalogo";
 import { getMiCliente } from "@/lib/cliente";
-import { getPlanes, type Plan } from "@/lib/planes";
+import { getPlanes, linkWhatsapp, mensajeMantenimiento, mensajePlan, type Plan } from "@/lib/planes";
 
 export const metadata: Metadata = { title: "Mi plan" };
 
@@ -25,7 +25,7 @@ export default function PaginaMiPlan() {
 }
 
 async function Contenido() {
-  const [{ acceso }, planes] = await Promise.all([getMiCliente(), getPlanes()]);
+  const [{ acceso, cliente }, planes] = await Promise.all([getMiCliente(), getPlanes()]);
   const actual = planes.find((p) => p.id === acceso.plan_efectivo);
   const contratado = planes.find((p) => p.id === acceso.plan_id);
   if (!actual) return <p className="text-muted">No encontramos tu plan. Escribinos en Soporte.</p>;
@@ -47,6 +47,7 @@ async function Contenido() {
           activo={acceso.mantenimiento_activo}
           venceEl={acceso.vence_el}
           mensualidadPausada={mensualidadPausada ? contratado.nombre : null}
+          whatsapp={linkWhatsapp(mensajeMantenimiento(cliente))}
         />
       </Card>
 
@@ -59,10 +60,16 @@ async function Contenido() {
           <Card className="flex flex-col gap-5">
             <Incluye plan={siguiente} titulo={`Qué suma ${siguiente.nombre}`} />
             <div className="flex flex-wrap items-center gap-4">
-              <ButtonLink href={`/soporte?quiero=${siguiente.id}`} variant="ghost" size="sm">
-                Quiero este plan
+              <ButtonLink
+                href={linkWhatsapp(mensajePlan(cliente, siguiente.nombre))}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="ghost"
+                size="sm"
+              >
+                Pedir este plan por WhatsApp
               </ButtonLink>
-              <p className="text-[0.85rem] text-muted">Te abre el chat con el mensaje ya escrito. Lo enviás vos.</p>
+              <p className="text-[0.85rem] text-muted">Te abre WhatsApp con el mensaje ya escrito. Lo enviás vos.</p>
             </div>
           </Card>
         </section>
@@ -92,11 +99,13 @@ function Mantenimiento({
   activo,
   venceEl,
   mensualidadPausada,
+  whatsapp,
 }: {
   plan: Plan;
   activo: boolean;
   venceEl: string | null;
   mensualidadPausada: string | null;
+  whatsapp: string;
 }) {
   if (activo) {
     return (
@@ -130,8 +139,8 @@ function Mantenimiento({
         </p>
       )}
       <div>
-        <ButtonLink href="/soporte?quiero=mantenimiento" size="sm">
-          Quiero el mantenimiento
+        <ButtonLink href={whatsapp} target="_blank" rel="noopener noreferrer" size="sm">
+          Activar el mantenimiento por WhatsApp
         </ButtonLink>
       </div>
     </div>

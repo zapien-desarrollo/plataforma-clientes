@@ -25,7 +25,8 @@ No hacer nada de esto salvo que el dueño lo pida:
   si el mantenimiento está activo.
 - **Notificaciones por fuera de la plataforma** (mail, WhatsApp, push). Solo avisos adentro
   (contadores de no leídos). Los únicos mails son los del login (invitación, recuperar contraseña).
-- **WhatsApp:** no hay botón de WhatsApp. Todo el soporte pasa por el chat interno.
+- **WhatsApp:** todo el soporte pasa por el chat interno. La única excepción: pedir otro plan o activar
+  el mantenimiento (se habla el precio) abre WhatsApp con el mensaje ya escrito (`src/lib/planes.ts`).
 - **Integración con GoHighLevel** y **creación automática de carpetas de Drive**: más adelante.
 
 ## Stack
@@ -52,7 +53,7 @@ Se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las 
 (`gh` CLI para GitHub, y los conectores MCP de Vercel y Supabase).
 
 - **GitHub:** repo **público** `zapien-desarrollo/plataforma-clientes` (público para poder usar el plan
-  Hobby de Vercel). Nunca subir claves, datos de clientes ni precios. Se trabaja en ramas y se entra a
+  Hobby de Vercel). Nunca subir claves ni datos de clientes. Se trabaja en ramas y se entra a
   `main` por pull request. Commits y push solo cuando el dueño lo pide.
 - **Vercel:** proyecto `plataforma-clientes` en el equipo `josequispe-freelance` (plan Hobby), conectado
   al repo. Cada PR genera un preview; `main` es producción. Funciones en `gru1` (São Paulo, junto a la base).
@@ -103,7 +104,8 @@ Cómo funciona:
 - Para hacer admin a alguien: `update public.perfiles set rol = 'admin' where id = '<uuid>'` (SQL, como dueño).
 - Un plan con mensualidad y `mantenimiento_activo = false` cuenta como Tienda (`plan_efectivo`).
 - Al pasar un cliente a `publicada` se guarda sola la `fecha_entrega`.
-- Los precios están cargados en la base, no en el repo.
+- Los precios no se guardan en la plataforma (ni en la base ni en el repo): los cambios de plan se
+  hablan con Zapien. En la base solo está qué incluye cada plan (`planes.incluye`).
 
 **Login (`src/lib/auth.ts`):** `getUsuario`, `requireStaff`, `requireClienteConAcceso` deciden a qué
 pantalla va cada uno; lo que ve lo decide RLS. El alta invita con `SUPABASE_SECRET_KEY`
@@ -117,8 +119,8 @@ las reglas de acceso, y sumarle casos cuando se agreguen tablas o funciones.
 
 ## Planes
 
-Hay tres planes. Los precios cambian y dependen del país (ARS en Argentina, USD en el resto):
-**no se escriben en el código**, se guardan en la base.
+Hay tres planes. Los precios cambian y dependen del país: **no se guardan en la plataforma**. Lo que
+incluye cada plan está en la tabla `planes` (se muestra en "Mi plan").
 
 | Plan (id) | Pago | Incluye (resumen) |
 |---|---|---|
@@ -173,7 +175,7 @@ del formulario, pendiente) guarda su **plan mínimo** y las **plataformas** a la
 | **Soporte** | Chat con Zapien, con adjuntos y aviso de horario. Con mantenimiento, botón **"Pedir un cambio"**: el pedido queda marcado con estado (recibido, en curso, listo). |
 
 **Mi plan** va en el menú de la cuenta (arriba a la derecha): qué incluye su plan, qué suma el
-siguiente y el vencimiento si corresponde. "Quiero este plan" abre el chat con el mensaje ya escrito.
+siguiente y el vencimiento si corresponde. "Pedir este plan por WhatsApp" abre WhatsApp con el mensaje ya escrito.
 
 **Etapas de la tienda:** Formulario → Diseño → Carga de productos → Revisión → Publicada.
 

@@ -21,6 +21,8 @@ export const metadata: Metadata = {
     template: "%s · Zapien",
   },
   description: "Seguí el avance de tu tienda, completá tus pendientes y aprendé a usarla.",
+  // Plataforma privada: que no aparezca en buscadores.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

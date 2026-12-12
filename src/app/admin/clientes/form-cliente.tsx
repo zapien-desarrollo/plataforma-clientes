@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { BotonEnviar } from "@/components/ui/boton-enviar";
 import { Checkbox, Field, Input, Select } from "@/components/ui/field";
-import { ETAPA_TEXTO, MONEDA_TEXTO, PLATAFORMA_TEXTO } from "@/lib/catalogo";
+import { ETAPA_TEXTO, PLATAFORMA_TEXTO } from "@/lib/catalogo";
 import type { Database } from "@/lib/database.types";
 import type { EstadoCliente } from "./acciones";
 
@@ -131,17 +131,6 @@ export function FormCliente({ accion, planes, cliente, emailEditable, textoBoton
               {planes.map((plan) => (
                 <option key={plan.id} value={plan.id}>
                   {plan.nombre}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Moneda" required error={err("moneda")} hint="Pesos en Argentina, dólares en el resto.">
-          {(p) => (
-            <Select {...p} name="moneda" defaultValue={v("moneda") || "ARS"}>
-              {Object.entries(MONEDA_TEXTO).map(([id, nombre]) => (
-                <option key={id} value={id}>
-                  {nombre}
                 </option>
               ))}
             </Select>

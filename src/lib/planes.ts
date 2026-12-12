@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Plan = { id: string; nombre: string; orden: number; resumen: string; incluye: string[]; mantenimiento_incluido: boolean };
 
-/** Los planes, en orden. Sin precios: esos no se muestran en la plataforma. */
+/** Los planes, en orden. Los precios no se guardan en la plataforma. */
 export const getPlanes = cache(async (): Promise<Plan[]> => {
   const supabase = await createClient();
   const { data } = await supabase
@@ -14,12 +14,20 @@ export const getPlanes = cache(async (): Promise<Plan[]> => {
   return data ?? [];
 });
 
-/** Mensaje ya escrito para el chat cuando el cliente toca "Quiero este plan" o "Quiero el mantenimiento". */
-export async function mensajeQuiero(quiero: string, planActual: string): Promise<string | null> {
-  if (quiero === "mantenimiento") return "Hola, quiero activar el mantenimiento de mi tienda. ¿Cómo seguimos?";
-  const planes = await getPlanes();
-  const actual = planes.find((p) => p.id === planActual);
-  const pedido = planes.find((p) => p.id === quiero);
-  if (!pedido || !actual || pedido.orden <= actual.orden) return null;
-  return `Hola, quiero pasar al plan ${pedido.nombre}. ¿Cómo seguimos?`;
+/**
+ * WhatsApp de Zapien. Solo para cambiar de plan o activar el mantenimiento (se habla el precio);
+ * el resto del soporte va por el chat de la plataforma.
+ */
+const WHATSAPP_ZAPIEN = "5491164112313";
+
+export function linkWhatsapp(texto: string) {
+  return `https://wa.me/${WHATSAPP_ZAPIEN}?text=${encodeURIComponent(texto)}`;
 }
+
+type Quien = { nombre: string; nombre_tienda: string };
+
+export const mensajePlan = (c: Quien, plan: string) =>
+  `Hola, soy ${c.nombre} de ${c.nombre_tienda}. Quiero pasar al plan ${plan}. ¿Cómo seguimos?`;
+
+export const mensajeMantenimiento = (c: Quien) =>
+  `Hola, soy ${c.nombre} de ${c.nombre_tienda}. Quiero activar el mantenimiento de mi tienda. ¿Cómo seguimos?`;

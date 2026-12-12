@@ -19,7 +19,7 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 - [x] Esquema inicial (migraciones en `supabase/migrations/`):
   - `perfiles`: usuario de Auth + rol (`admin`, `equipo`, `cliente`).
-  - `planes`: id, nombre, orden, qué incluye, precios por moneda.
+  - `planes`: id, nombre, orden, qué incluye (sin precios: los cambios de plan se hablan con Zapien).
   - `clientes`: datos del alta (nombre, mail, rubro, nombre de la tienda, plataforma, plan,
     mantenimiento, link de Drive), etapa, fecha de entrega, links de la tienda.
   - `preguntas` y `respuestas` del formulario.
@@ -29,7 +29,7 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 - [x] Función única de acceso (plan, mantenimiento, fecha de entrega → qué puede ver) y políticas RLS.
       Prueba en `supabase/tests/accesos.sql`.
 - [x] Bucket de Storage para adjuntos del chat, con límite de tamaño y RLS.
-- [x] Datos iniciales: los tres planes (precios cargados en la base, no en el repo) y preguntas
+- [x] Datos iniciales: los tres planes (sin precios) y preguntas
       provisorias. Los clientes de ejemplo viven en la prueba de accesos, que no deja datos.
 - [x] Advisors de seguridad y performance revisados. Quedan como aceptados: las 4 funciones `public.*`
       que llama la app (son su API y validan quién llama) y los índices "sin uso" (base vacía).
@@ -75,14 +75,14 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 7 — Mi plan y vencimiento
 
-- [x] Mi plan: qué incluye, qué suma el siguiente, "Quiero este plan" con mensaje al chat.
+- [x] Mi plan: qué incluye, qué suma el siguiente, pedir el plan o el mantenimiento por WhatsApp con el mensaje ya escrito.
 - [x] Aviso de vencimiento para Tienda sin mantenimiento y pantalla de acceso vencido.
 
 ## Fase 8 — Cierre de la primera versión
 
-- [ ] Revisión completa en celular y escritorio.
-- [ ] Prueba de accesos con un cliente de cada plan (y uno vencido): nadie ve lo que no le corresponde.
-- [ ] Revisión de seguridad y advisors de Supabase.
+- [x] Revisión completa en celular y escritorio.
+- [x] Prueba de accesos con un cliente de cada plan (y uno vencido): nadie ve lo que no le corresponde.
+- [x] Revisión de seguridad y advisors de Supabase.
 - [ ] Deploy a producción (**confirmar con el dueño**) y alta del primer cliente real.
 
 ## Para más adelante
