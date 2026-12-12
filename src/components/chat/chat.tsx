@@ -31,6 +31,8 @@ type Props = {
   puedePedirCambio?: boolean;
   /** Nombre del otro lado, para los textos ("Zapien" o el nombre del cliente). */
   otroNombre: string;
+  /** Mensaje ya escrito (por ejemplo, desde "Quiero este plan"). No se envía solo. */
+  textoInicial?: string;
 };
 
 const ZONA = "America/Argentina/Buenos_Aires";
@@ -58,6 +60,7 @@ export function Chat({
   pedidosIniciales,
   puedePedirCambio = false,
   otroNombre,
+  textoInicial = "",
 }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [mensajes, setMensajes] = useState(mensajesIniciales);
@@ -65,7 +68,7 @@ export function Chat({
     Object.fromEntries(pedidosIniciales.map((p) => [p.mensaje_id, p])),
   );
   const [urls, setUrls] = useState<Record<string, string>>({});
-  const [texto, setTexto] = useState("");
+  const [texto, setTexto] = useState(textoInicial);
   const [archivos, setArchivos] = useState<File[]>([]);
   const [modoPedido, setModoPedido] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -350,6 +353,7 @@ export function Chat({
           onKeyDown={alTeclear}
           placeholder={modoPedido ? "Por ejemplo: cambiar el precio de la torta de chocolate a $25.000" : "Escribí tu mensaje"}
           maxLength={5000}
+          autoFocus={Boolean(textoInicial)}
           rows={2}
           className="min-h-0 resize-none"
         />

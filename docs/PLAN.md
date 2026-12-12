@@ -75,8 +75,8 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 7 — Mi plan y vencimiento
 
-- [ ] Mi plan: qué incluye, qué suma el siguiente, "Quiero este plan" con mensaje al chat.
-- [ ] Aviso de vencimiento para Tienda sin mantenimiento y pantalla de acceso vencido.
+- [x] Mi plan: qué incluye, qué suma el siguiente, "Quiero este plan" con mensaje al chat.
+- [x] Aviso de vencimiento para Tienda sin mantenimiento y pantalla de acceso vencido.
 
 ## Fase 8 — Cierre de la primera versión
 

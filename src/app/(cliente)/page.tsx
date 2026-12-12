@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { BarraEtapas } from "@/components/cliente/barra-etapas";
 import { Aviso } from "@/components/ui/aviso";
@@ -46,7 +47,10 @@ async function Contenido() {
       {acceso.vence_el && (
         <Aviso>
           Tu acceso a la plataforma vence el {fechaCorta(acceso.vence_el)}. Para seguir viendo los tutoriales y hablando con
-          soporte después de esa fecha, activá el mantenimiento.
+          soporte después de esa fecha, activá el mantenimiento.{" "}
+          <Link href="/mi-plan" className="font-semibold underline underline-offset-4">
+            Ver cómo activarlo
+          </Link>
         </Aviso>
       )}
 
