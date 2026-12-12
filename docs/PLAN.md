@@ -31,7 +31,7 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 - [x] Bucket de Storage para adjuntos del chat, con límite de tamaño y RLS.
 - [x] Datos iniciales: los tres planes (sin precios) y preguntas
       provisorias. Los clientes de ejemplo viven en la prueba de accesos, que no deja datos.
-- [x] Advisors de seguridad y performance revisados. Quedan como aceptados: las 4 funciones `public.*`
+- [x] Advisors de seguridad y performance revisados. Quedan como aceptados: las 5 funciones `public.*`
       que llama la app (son su API y validan quién llama) y los índices "sin uso" (base vacía).
 
 ## Fase 2 — Login y alta de clientes
@@ -83,7 +83,22 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 - [x] Revisión completa en celular y escritorio.
 - [x] Prueba de accesos con un cliente de cada plan (y uno vencido): nadie ve lo que no le corresponde.
 - [x] Revisión de seguridad y advisors de Supabase.
-- [ ] Deploy a producción (**confirmar con el dueño**) y alta del primer cliente real.
+- [x] Deploy a producción: https://plataforma-clientes-fawn.vercel.app (sale solo con cada merge a `main`).
+- [ ] Alta del primer cliente real. Antes, del lado del dueño: pasar Supabase a Pro, activar
+      "Leaked password protection", cambiar la contraseña de admin y cargar los tutoriales
+      (videos no listados de YouTube).
+
+## Después de la primera versión
+
+- [x] Tipo de trabajo del cliente (tienda nueva o rediseño) y preguntas para cada uno. Si cambian
+      plan, mantenimiento, plataforma o tipo y faltan datos, se reabre el formulario; al subir de plan
+      se suman los pendientes del plan nuevo.
+- [x] Admin: borrar preguntas del formulario (con sus respuestas, avisando cuántas hay).
+- [x] Inicio: el nombre del plan del cliente.
+- [x] Bienvenida animada (`docs/BIENVENIDA.md`, `src/components/bienvenida/`): se abre sola la
+      primera vez y después desde "Ver la bienvenida". Muestrario en `/muestrario/bienvenida`.
+- [x] Landing (`zapien-desarrollo/landing-page-josequispe`): botón "Acceso clientes" en el menú,
+      que lleva a `/ingresar`. Si la plataforma cambia de dirección, cambiar ese link.
 
 ## Para más adelante
 
@@ -92,4 +107,4 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 - Crear y compartir la carpeta de Drive de cada cliente de forma automática.
 - Integración con GoHighLevel.
 - Accesos para el equipo (rol `equipo`).
-- Dominio propio.
+- Dominio propio (y actualizar el link "Acceso clientes" de la landing).
