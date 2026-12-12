@@ -105,6 +105,11 @@ Cómo funciona:
 - Al pasar un cliente a `publicada` se guarda sola la `fecha_entrega`.
 - Los precios están cargados en la base, no en el repo.
 
+**Login (`src/lib/auth.ts`):** `getUsuario`, `requireStaff`, `requireClienteConAcceso` deciden a qué
+pantalla va cada uno; lo que ve lo decide RLS. El alta invita con `SUPABASE_SECRET_KEY`
+(`src/lib/supabase/admin.ts`, solo servidor). Plantillas de los mails en `supabase/plantillas/`.
+Sin SMTP propio, Supabase solo manda mails a los miembros del equipo.
+
 **Prueba de accesos:** `supabase/tests/accesos.sql` (55 verificaciones). Se corre con `execute_sql`
 o pegándola en el SQL Editor de Supabase, y siempre deshace todo; tiene que terminar en `PRUEBAS OK`.
 No usa `DELETE`: el conector de Supabase pide confirmación para borrar y la rechaza. Correrla después de cada cambio en

@@ -19,6 +19,30 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
   return <select className={cn(control, "pr-9", className)} {...props} />;
 }
 
+/** Casilla con su texto al lado. */
+export function Checkbox({
+  label,
+  hint,
+  className,
+  ...props
+}: Omit<ComponentProps<"input">, "type"> & { label: string; hint?: string }) {
+  const id = useId();
+  return (
+    <div className={cn("flex items-start gap-3", className)}>
+      <input
+        id={id}
+        type="checkbox"
+        className="mt-1 h-4 w-4 flex-none cursor-pointer rounded-brand border-line-strong accent-ink"
+        {...props}
+      />
+      <label htmlFor={id} className="flex cursor-pointer flex-col text-[0.92rem] leading-snug">
+        <span className="font-medium">{label}</span>
+        {hint && <span className="text-[0.82rem] text-muted">{hint}</span>}
+      </label>
+    </div>
+  );
+}
+
 type FieldProps = {
   label: string;
   hint?: string;

@@ -36,11 +36,14 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 2 — Login y alta de clientes
 
-- [ ] Login con mail y contraseña, recuperar contraseña, cerrar sesión.
-- [ ] Middleware: sesión, redirección por rol (admin → panel, cliente → inicio) y pantalla de
-      acceso vencido.
-- [ ] Admin: alta de cliente que envía la invitación de Supabase; el cliente elige su contraseña.
-- [ ] Admin: lista y ficha de cliente (editar datos, plan, mantenimiento, etapa, fecha de entrega).
+- [x] Login con mail y contraseña, recuperar contraseña, cerrar sesión.
+- [x] Proxy (`src/proxy.ts`): sesión y login obligatorio. Redirección por rol y pantalla de acceso
+      vencido en `src/lib/auth.ts`.
+- [x] Admin: alta de cliente que envía la invitación de Supabase y crea los pendientes iniciales;
+      el cliente elige su contraseña.
+- [x] Admin: lista y ficha de cliente (editar datos, plan, mantenimiento, etapa, fecha de entrega).
+- [ ] Configuración en Supabase (dueño): URLs de redirección, clave secreta en Vercel, plantillas
+      de mail (`supabase/plantillas/`) y SMTP propio antes de invitar clientes reales.
 
 ## Fase 3 — Inicio del cliente
 
