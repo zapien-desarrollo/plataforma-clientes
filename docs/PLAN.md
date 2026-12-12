@@ -42,8 +42,8 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 - [x] Admin: alta de cliente que envía la invitación de Supabase y crea los pendientes iniciales;
       el cliente elige su contraseña.
 - [x] Admin: lista y ficha de cliente (editar datos, plan, mantenimiento, etapa, fecha de entrega).
-- [ ] Configuración en Supabase (dueño): URLs de redirección, clave secreta en Vercel, plantillas
-      de mail (`supabase/plantillas/`) y SMTP propio antes de invitar clientes reales.
+- [x] Configuración en Supabase (dueño): URLs de redirección, clave secreta en Vercel y SMTP propio
+      (Gmail). Las plantillas con la marca (`supabase/plantillas/`) se pegan en el panel si se quieren.
 
 ## Fase 3 — Inicio del cliente
 
@@ -88,7 +88,7 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 ## Para más adelante
 
 - Notificaciones por fuera de la plataforma (mail, WhatsApp o push).
-- Servicio propio de envío de mails (el de Supabase tiene un límite bajo por hora).
+- Pasar los mails a un servicio con dominio propio (por ejemplo, Resend); hoy salen por el Gmail del dueño.
 - Crear y compartir la carpeta de Drive de cada cliente de forma automática.
 - Integración con GoHighLevel.
 - Accesos para el equipo (rol `equipo`).
