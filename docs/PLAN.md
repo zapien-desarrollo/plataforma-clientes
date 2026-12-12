@@ -54,11 +54,11 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 4 — Pendientes y formulario
 
-- [ ] Formulario armado desde las preguntas de la base, filtrado por plan y plataforma; guarda
+- [x] Formulario armado desde las preguntas de la base, filtrado por plan y plataforma; guarda
       el avance aunque no esté completo.
-- [ ] Pendiente de fotos: botón a la carpeta de Drive y "Ya subí las fotos".
-- [ ] Pendientes de accesos de colaborador, cada uno con su tutorial.
-- [ ] Admin: ver respuestas, marcar pendientes, editar preguntas.
+- [x] Pendiente de fotos: botón a la carpeta de Drive y "Ya subí las fotos".
+- [x] Pendientes de accesos de colaborador, cada uno con su tutorial ("Ver cómo se hace").
+- [x] Admin: ver respuestas, marcar pendientes (y agregar, editar, borrar), editar preguntas.
 
 ## Fase 5 — Tutoriales
 
