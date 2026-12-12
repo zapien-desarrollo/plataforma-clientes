@@ -1,59 +1,150 @@
 # Plataforma de clientes — Zapien
 
-Plataforma web para los clientes de Zapien a los que se les diseña su tienda online.
-Cada cliente entra con su cuenta y ve el estado de su proyecto y las herramientas que le corresponden.
-**Lo que cada cliente puede ver y hacer depende del plan que contrató.**
+Plataforma de onboarding y acompañamiento para los clientes de Zapien, a los que se les crea o
+rediseña su tienda online. Cada cliente entra con su usuario y ve solo lo que corresponde a su plan;
+si sube de plan, se le desbloquean los recursos nuevos.
 
-## Estado del proyecto
+**Para qué sirve:**
 
-Recién arranca: todavía no hay código. Por ahora el repo tiene solo la guía visual (`ESTILO-VISUAL.md`)
-y los logos (`marca/`).
+- **A Zapien:** que el cliente complete el formulario y entregue el material sin ir y venir por mensajes,
+  y que vea cuándo tiene algo pendiente, para avanzar rápido los dos. Ordena los pedidos de cambios
+  del mantenimiento y deja registro del trabajo hecho.
+- **Al cliente:** ver en qué etapa está su tienda, aprender a usarla con tutoriales y hablar con
+  soporte sin salir de la plataforma.
 
-Pendiente de definir con el dueño (no asumir nada de esto):
+Se usa distinto en el tiempo: **mientras se arma la tienda** (2–4 semanas) importan los pendientes y
+la etapa; **después de publicada** importan los tutoriales y el soporte.
 
-- Los planes: cuáles son, qué incluye cada uno y cómo se pasa de uno a otro.
-- Qué secciones tiene la plataforma.
+El plan de trabajo por fases está en `docs/PLAN.md`. Mantenerlo al día al terminar cada fase.
 
-Cuando algo de esto se decida, actualizar esta sección y las de abajo.
+## Fuera del alcance (por ahora)
+
+No hacer nada de esto salvo que el dueño lo pida:
+
+- **Pagos:** la plataforma no cobra ni se conecta a medios de pago. El admin marca a mano el plan y
+  si el mantenimiento está activo.
+- **Notificaciones por fuera de la plataforma** (mail, WhatsApp, push). Solo avisos adentro
+  (contadores de no leídos). Los únicos mails son los del login (invitación, recuperar contraseña).
+- **WhatsApp:** no hay botón de WhatsApp. Todo el soporte pasa por el chat interno.
+- **Integración con GoHighLevel** y **creación automática de carpetas de Drive**: más adelante.
 
 ## Stack
 
 - **Next.js** (App Router, TypeScript). El control de acceso y las lecturas sensibles se hacen en
   Server Components, Server Actions o Route Handlers, no en el cliente.
 - Login y sesión con Supabase Auth mediante `@supabase/ssr` (cookies), con middleware que refresca la sesión.
+- Chat en tiempo real con Supabase Realtime.
 
 ## Plataformas
 
-Decidido: se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las tres
+Se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las tres
 (`gh` CLI para GitHub, y los conectores MCP de Vercel y Supabase).
 
 - **GitHub:** repo privado `zapien-desarrollo/plataforma-clientes`. Se trabaja en ramas y se entra a
   `main` por pull request. Commits y push solo cuando el dueño lo pide.
-- **Vercel:** hosting y deploys. Cada PR genera un preview; `main` es producción.
+- **Vercel:** hosting y deploys. Cada PR genera un preview; `main` es producción. Por ahora se usa
+  la dirección gratuita de Vercel (`*.vercel.app`), sin dominio propio.
   Las variables de entorno se cargan en Vercel, nunca en el repo.
-- **Supabase:** base de datos Postgres, autenticación de clientes y almacenamiento de archivos
-  (fotos, logos y material que suben los clientes).
+- **Supabase:** base de datos Postgres, autenticación y archivos chicos (adjuntos del chat).
   - Los cambios de esquema van como migraciones versionadas en el repo (`supabase/migrations/`),
     no como cambios sueltos en el panel. Probar en local o en una rama de Supabase antes de producción.
   - **Row Level Security activado en todas las tablas** con datos de clientes.
   - La `service_role` key solo se usa en el servidor; jamás en el navegador ni en el repo.
   - Antes de tocar el esquema, revisar las tablas existentes; después de cambiarlo, correr los advisors
     de seguridad y performance.
+- **Google Drive:** las fotos de productos van a una carpeta de Drive por cliente, no a Supabase.
+  El admin crea la carpeta, la comparte con el mail de Google del cliente (todos tienen) y pega el link.
+- **YouTube:** los tutoriales son videos **no listados** del canal de Zapien, embebidos en la plataforma.
+  Que un link se comparta no es un problema: son tutoriales de herramientas que el cliente no tiene.
 
 No crear proyectos, bases ni deploys de producción, ni cambiar dominios, sin confirmarlo con el dueño.
 
-## Planes y accesos
+## Planes
 
-_A completar._ Reglas que valen desde ya:
+Hay tres planes. Los precios cambian y dependen del país (ARS en Argentina, USD en el resto):
+**no se escriben en el código**, se guardan en la base.
 
-- El control de acceso por plan se hace **en el servidor**. Ocultar algo en la interfaz no alcanza:
-  la API o la consulta tiene que rechazar lo que el plan no incluye. En Supabase esto se apoya en
-  políticas de RLS que miran el plan del cliente.
-- Los permisos de cada plan se definen en **un solo lugar** (una tabla o un módulo de configuración),
+| Plan (id) | Pago | Incluye (resumen) |
+|---|---|---|
+| **Tienda** (`tienda`) | Pago único | Tienda en Tiendanube, Shopify o WooCommerce con pagos y envíos, carga de productos, fotos con IA, stock simple, botón de WhatsApp y dominio en la tienda, 30 días de soporte. **Mantenimiento opcional** por mes (cambios de fotos, precios y banners). |
+| **Tienda + Clientes** (`tienda_clientes`) | Pago inicial + mensualidad | Todo lo de Tienda, más sistema de clientes en GoHighLevel, cuentas de publicidad Meta y TikTok listas (píxel, catálogo, eventos), conexión con su sistema de stock. Mantenimiento y soporte incluidos en la mensualidad. Es el más pedido. |
+| **Tienda + Clientes + IA** (`tienda_clientes_ia`) | Pago inicial + mensualidad | Todo lo anterior, más agente de IA en tienda, WhatsApp, Instagram y Facebook, y seguimiento automático de clientes. La IA se entrena con los productos, precios y forma de hablar del cliente. |
+
+En los tres casos la tienda es del cliente. Si un cliente de Tienda + Clientes o + IA cancela la
+mensualidad, en la plataforma **queda como Tienda sin mantenimiento**.
+
+## Accesos
+
+**Quién puede entrar:**
+
+- Todos los clientes, mientras se arma su tienda.
+- Después de la entrega, solo quien tiene **mantenimiento activo** (Tienda con mantenimiento, o
+  Tienda + Clientes / + IA con la mensualidad al día).
+- Tienda sin mantenimiento: el acceso vence **30 días después de la fecha de entrega**. La fecha de
+  entrega se guarda sola cuando el admin pasa la tienda a la etapa "Publicada" (y se puede corregir).
+  - Antes de vencer: aviso con la fecha ("Tu acceso vence el 15/01") y la opción de activar el mantenimiento.
+  - Vencido: **se corta todo**. Al entrar ve solo una pantalla que explica qué perdió y cómo
+    recuperarlo ("Para seguir viendo los tutoriales y hablar con soporte, activá el mantenimiento").
+
+**Qué ve cada uno** se decide con dos datos del cliente: su **plan** (y si tiene mantenimiento) y la
+**plataforma** de su tienda (`tiendanube`, `shopify`, `woocommerce`). Cada recurso (tutorial, pregunta
+del formulario, pendiente) guarda su **plan mínimo** y las **plataformas** a las que aplica.
+
+**Roles:** `admin` (el dueño, por ahora el único usuario de gestión), `equipo` (más adelante) y
+`cliente`. Un cliente tiene **una sola tienda**: en el modelo, cliente y tienda son uno a uno.
+
+**Reglas de implementación:**
+
+- El control de acceso se hace **en el servidor**. Ocultar algo en la interfaz no alcanza: la consulta
+  tiene que rechazar lo que el plan no incluye. En Supabase esto se apoya en políticas de RLS y en una
+  única función de acceso que mira plan, mantenimiento y fecha de entrega.
+- Los permisos de cada plan se definen en **un solo lugar** (tabla o módulo de configuración),
   no repartidos en condicionales por todo el código.
 - Un cliente nunca puede ver datos de otro cliente (garantizado por RLS, no solo por el código).
-- Si una función no está en el plan del cliente, se muestra de forma clara y sobria qué plan la incluye,
-  sin bloquear el resto de la pantalla ni presionar con la venta.
+- Los recursos de un plan superior **se muestran con candado, no se esconden**: "Disponible en
+  Tienda + Clientes". Sobrio, sin bloquear el resto de la pantalla ni presionar con la venta.
+- **Nunca se guardan contraseñas del cliente.** Los accesos a Tiendanube, Mercado Pago, Meta, etc.
+  se piden como pendientes del tipo "Agregá a Zapien como colaborador", con un tutorial al lado.
+- No hay registro abierto: las cuentas de cliente solo las crea el admin.
+
+## Secciones del cliente
+
+| Sección | Qué tiene |
+|---|---|
+| **Inicio** | Bienvenida con su nombre y el de su tienda. El próximo paso arriba de todo y la etapa de la tienda en una barra de progreso. Una vez publicada, accesos rápidos: link a la tienda, al panel de administración y dominio. |
+| **Pendientes** | Formulario de datos, subir fotos de productos (botón a su carpeta de Drive + "Ya subí las fotos") y accesos para dar como colaborador. Solo mientras se arma la tienda; después sale del menú. |
+| **Tutoriales** | Videos de YouTube filtrados por plan y plataforma. Los de planes superiores, con candado. |
+| **Soporte** | Chat con Zapien, con adjuntos y aviso de horario. Con mantenimiento, botón **"Pedir un cambio"**: el pedido queda marcado con estado (recibido, en curso, listo). |
+
+**Mi plan** va en el menú de la cuenta (arriba a la derecha): qué incluye su plan, qué suma el
+siguiente y el vencimiento si corresponde. "Quiero este plan" abre el chat con el mensaje ya escrito.
+
+**Etapas de la tienda:** Formulario → Diseño → Carga de productos → Revisión → Publicada.
+
+**Horario de atención** (solo aviso, no bloquea el chat): lunes a viernes de 9 a 18, hora de Argentina
+(`America/Argentina/Buenos_Aires`).
+
+## Panel admin
+
+- **Alta de cliente:** el admin carga nombre del cliente, mail, rubro, nombre de la tienda, plataforma,
+  plan, mantenimiento y link de la carpeta de Drive. Al guardar, Supabase le manda la invitación para
+  que elija su contraseña. Estos datos se usan para personalizar la bienvenida y el formulario
+  ("Hola, Ana. Arranquemos con Panadería Luna").
+- Lista de clientes con plan, plataforma, etapa, pendientes y mensajes sin leer.
+- Cambiar la etapa de la tienda y la fecha de entrega.
+- Ver las respuestas del formulario.
+- Chat con cada cliente y gestión de los pedidos de cambios.
+- Cambiar plan y mantenimiento.
+- Cargar y editar tutoriales (link de YouTube, plan mínimo, plataformas) y las preguntas del formulario.
+
+## Formulario de onboarding
+
+Las preguntas se guardan **en la base, no en el código**, para poder cambiarlas desde el admin. Cada
+una tiene tipo, si es obligatoria, plan mínimo, plataformas y orden. Lo que ya cargó el admin en el
+alta no se le vuelve a preguntar al cliente.
+
+Preguntas provisorias (el dueño las va a terminar de definir): razón social, CUIT, condición frente
+al IVA, dirección fiscal, DNI del titular, teléfono de contacto.
 
 ## Diseño: obligatorio en todo momento
 
@@ -90,4 +181,4 @@ Al implementar:
 
 - El dueño explica los requisitos de a partes: ante una duda sobre planes, accesos o alcance, preguntar
   en lugar de suponer.
-- Cambios chicos y revisables. No agregar dependencias pesadas sin consultarlo.
+- Cambios chicos y revisables, una fase o parte de fase por PR. No agregar dependencias pesadas sin consultarlo.
