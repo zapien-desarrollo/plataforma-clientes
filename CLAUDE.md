@@ -110,7 +110,9 @@ Cómo funciona:
 **Login (`src/lib/auth.ts`):** `getUsuario`, `requireStaff`, `requireClienteConAcceso` deciden a qué
 pantalla va cada uno; lo que ve lo decide RLS. El alta invita con `SUPABASE_SECRET_KEY`
 (`src/lib/supabase/admin.ts`, solo servidor). Plantillas de los mails en `supabase/plantillas/`.
-Sin SMTP propio, Supabase solo manda mails a los miembros del equipo.
+Los mails salen por SMTP propio: el Gmail del dueño con una contraseña de aplicación, configurado en el
+panel de Supabase (Authentication → Emails → SMTP Settings), nunca en el repo. Para cambiar el remitente
+(por ejemplo, a Resend con un dominio propio) se cambia ahí, sin tocar el código.
 
 **Prueba de accesos:** `supabase/tests/accesos.sql` (55 verificaciones). Se corre con `execute_sql`
 o pegándola en el SQL Editor de Supabase, y siempre deshace todo; tiene que terminar en `PRUEBAS OK`.
