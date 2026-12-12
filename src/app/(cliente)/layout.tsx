@@ -1,17 +1,22 @@
 import { Suspense } from "react";
-import { Cuenta, Encabezado } from "@/components/marco/encabezado";
-import { requireClienteConAcceso } from "@/lib/auth";
+import { Encabezado } from "@/components/marco/encabezado";
+import { MenuCuenta } from "@/components/marco/menu-cuenta";
+import { MenuSecciones, type ItemMenu } from "@/components/marco/menu-secciones";
+import { getMiCliente } from "@/lib/cliente";
 
-// El menú completo (Pendientes, Tutoriales, Soporte, Mi plan) llega en la fase 3.
 export default function LayoutCliente({ children }: LayoutProps<"/">) {
   return (
     <>
       <Encabezado
         inicio="/"
-        items={[{ href: "/", texto: "Inicio" }]}
+        menu={
+          <Suspense>
+            <Menu />
+          </Suspense>
+        }
         cuenta={
           <Suspense>
-            <CuentaCliente />
+            <Cuenta />
           </Suspense>
         }
       />
@@ -20,7 +25,28 @@ export default function LayoutCliente({ children }: LayoutProps<"/">) {
   );
 }
 
-async function CuentaCliente() {
-  const { usuario } = await requireClienteConAcceso();
-  return <Cuenta email={usuario.email} />;
+async function Menu() {
+  const { cliente } = await getMiCliente();
+  const items: ItemMenu[] = [
+    { href: "/", texto: "Inicio" },
+    // Pendientes solo mientras se arma la tienda.
+    ...(cliente.etapa !== "publicada" ? [{ href: "/pendientes", texto: "Pendientes" }] : []),
+    { href: "/tutoriales", texto: "Tutoriales" },
+    { href: "/soporte", texto: "Soporte" },
+  ];
+  return <MenuSecciones raiz="/" items={items} />;
+}
+
+async function Cuenta() {
+  const { usuario, cliente } = await getMiCliente();
+  return (
+    <MenuCuenta
+      nombre={cliente.nombre}
+      email={usuario.email}
+      links={[
+        { href: "/mi-plan", texto: "Mi plan" },
+        { href: "/cuenta/contrasena", texto: "Cambiar contraseña" },
+      ]}
+    />
+  );
 }

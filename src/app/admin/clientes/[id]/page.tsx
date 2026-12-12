@@ -6,7 +6,7 @@ import { Aviso } from "@/components/ui/aviso";
 import { Badge } from "@/components/ui/badge";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireStaff } from "@/lib/auth";
-import { fechaCorta } from "@/lib/catalogo";
+import { fechaAr } from "@/lib/catalogo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { guardarCliente, reenviarInvitacion } from "../acciones";
@@ -108,14 +108,14 @@ function EstadoCuenta({ estado }: { estado: Invitacion }) {
       return (
         <span className="flex items-center gap-2 text-[0.88rem] text-muted">
           <Badge tone="gold">Invitación enviada</Badge>
-          {estado.enviada && `el ${fechaCorta(estado.enviada)}`}
+          {estado.enviada && `el ${fechaAr(estado.enviada)}`}
         </span>
       );
     case "activa":
       return (
         <span className="flex items-center gap-2 text-[0.88rem] text-muted">
           <Badge tone="dark">Activa</Badge>
-          {estado.ultimoIngreso && `último ingreso el ${fechaCorta(estado.ultimoIngreso)}`}
+          {estado.ultimoIngreso && `último ingreso el ${fechaAr(estado.ultimoIngreso)}`}
         </span>
       );
     default:

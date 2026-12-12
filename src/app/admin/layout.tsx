@@ -1,5 +1,7 @@
 import { Suspense } from "react";
-import { Cuenta, Encabezado } from "@/components/marco/encabezado";
+import { Encabezado } from "@/components/marco/encabezado";
+import { MenuCuenta } from "@/components/marco/menu-cuenta";
+import { MenuSecciones } from "@/components/marco/menu-secciones";
 import { requireStaff } from "@/lib/auth";
 
 export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
@@ -7,7 +9,11 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
     <>
       <Encabezado
         inicio="/admin"
-        items={[{ href: "/admin", texto: "Clientes" }]}
+        menu={
+          <Suspense>
+            <MenuSecciones raiz="/admin" items={[{ href: "/admin", texto: "Clientes" }]} />
+          </Suspense>
+        }
         cuenta={
           <Suspense>
             <CuentaStaff />
@@ -21,5 +27,11 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
 
 async function CuentaStaff() {
   const usuario = await requireStaff();
-  return <Cuenta email={usuario.email} />;
+  return (
+    <MenuCuenta
+      nombre={usuario.nombre ?? "Mi cuenta"}
+      email={usuario.email}
+      links={[{ href: "/cuenta/contrasena", texto: "Cambiar contraseña" }]}
+    />
+  );
 }

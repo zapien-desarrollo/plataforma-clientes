@@ -1,41 +1,127 @@
 import { Suspense } from "react";
+import { BarraEtapas } from "@/components/cliente/barra-etapas";
 import { Aviso } from "@/components/ui/aviso";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { requireClienteConAcceso } from "@/lib/auth";
-import { ETAPA_TEXTO, fechaCorta } from "@/lib/catalogo";
-import { createClient } from "@/lib/supabase/server";
+import { fechaCorta } from "@/lib/catalogo";
+import { getMiCliente, getPendientesAbiertos } from "@/lib/cliente";
+import type { Database } from "@/lib/database.types";
 
-// Inicio provisorio: la versión completa (próximo paso, barra de etapas, accesos rápidos) es la fase 3.
+type Etapa = Database["public"]["Enums"]["etapa"];
+
 export default function Inicio() {
   return (
     <Suspense fallback={<p className="text-muted">Cargando…</p>}>
-      <Bienvenida />
+      <Contenido />
     </Suspense>
   );
 }
 
-async function Bienvenida() {
-  const { acceso } = await requireClienteConAcceso();
-  const supabase = await createClient();
-  const { data: cliente } = await supabase
-    .from("clientes")
-    .select("nombre, nombre_tienda, etapa")
-    .eq("id", acceso.cliente_id)
-    .single();
+// Qué estamos haciendo cuando el cliente no tiene nada pendiente.
+const NOS_TOCA: Record<Exclude<Etapa, "publicada">, string> = {
+  formulario: "Ya tenemos lo que necesitamos para arrancar. Pronto empezamos con el diseño.",
+  diseno: "Estamos diseñando tu tienda.",
+  carga_productos: "Estamos cargando tus productos.",
+  revision: "Estamos revisando que todo funcione bien antes de publicarla.",
+};
+
+async function Contenido() {
+  const { acceso, cliente } = await getMiCliente();
+  const publicada = cliente.etapa === "publicada";
+  const pendientes = publicada ? [] : await getPendientesAbiertos();
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex max-w-3xl flex-col gap-10">
       <header className="flex flex-col gap-3">
-        <Eyebrow>{cliente?.nombre_tienda}</Eyebrow>
-        <h1 className="text-[clamp(1.8rem,3vw,2.4rem)] font-bold tracking-title">Hola, {cliente?.nombre}</h1>
+        <Eyebrow>{cliente.nombre_tienda}</Eyebrow>
+        <h1 className="text-[clamp(1.8rem,3vw,2.4rem)] font-bold tracking-title">Hola, {cliente.nombre}</h1>
         <p className="text-muted">
-          Tu tienda está en la etapa <strong className="font-semibold text-ink">{cliente && ETAPA_TEXTO[cliente.etapa]}</strong>.
-          Pronto vas a ver acá tus pendientes, los tutoriales y el chat con Zapien.
+          {publicada
+            ? "Tu tienda ya está publicada. Desde acá podés aprender a usarla y hablar con nosotros."
+            : "Acá seguís el avance de tu tienda y ves lo que necesitamos de vos."}
         </p>
       </header>
+
       {acceso.vence_el && (
-        <Aviso>Tu acceso vence el {fechaCorta(acceso.vence_el)}. Para seguir después, activá el mantenimiento.</Aviso>
+        <Aviso>
+          Tu acceso a la plataforma vence el {fechaCorta(acceso.vence_el)}. Para seguir viendo los tutoriales y hablando con
+          soporte después de esa fecha, activá el mantenimiento.
+        </Aviso>
       )}
+
+      {publicada ? (
+        <AccesosRapidos cliente={cliente} />
+      ) : pendientes.length > 0 ? (
+        <Card highlight className="flex flex-col gap-4">
+          <Eyebrow>Tu próximo paso</Eyebrow>
+          <div className="flex flex-col gap-2">
+            <h2 className="text-[1.3rem] font-semibold">{pendientes[0].titulo}</h2>
+            {pendientes[0].descripcion && <p className="text-muted">{pendientes[0].descripcion}</p>}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <ButtonLink href="/pendientes">Ver mis pendientes</ButtonLink>
+            {pendientes.length > 1 && (
+              <span className="text-[0.88rem] text-muted">
+                {pendientes.length === 2 ? "Te queda 1 pendiente más." : `Te quedan ${pendientes.length - 1} pendientes más.`}
+              </span>
+            )}
+          </div>
+        </Card>
+      ) : (
+        <Card className="flex flex-col gap-2">
+          <Eyebrow>Ahora nos toca a nosotros</Eyebrow>
+          <p className="font-medium">{NOS_TOCA[cliente.etapa as Exclude<Etapa, "publicada">]}</p>
+          <p className="text-[0.9rem] text-muted">No tenés nada pendiente. Si necesitamos algo, va a aparecer acá.</p>
+        </Card>
+      )}
+
+      <BarraEtapas etapa={cliente.etapa} />
     </div>
   );
+}
+
+type Cliente = Awaited<ReturnType<typeof getMiCliente>>["cliente"];
+
+function AccesosRapidos({ cliente }: { cliente: Cliente }) {
+  const accesos = [
+    cliente.url_tienda && { titulo: "Tu tienda", detalle: sinProtocolo(cliente.url_tienda), href: cliente.url_tienda, boton: "Abrir mi tienda" },
+    cliente.url_admin_tienda && {
+      titulo: "Panel de administración",
+      detalle: "Para cargar productos, ver ventas y cambiar precios.",
+      href: cliente.url_admin_tienda,
+      boton: "Abrir el panel",
+    },
+    cliente.dominio && { titulo: "Tu dominio", detalle: cliente.dominio },
+  ].filter(Boolean) as { titulo: string; detalle: string; href?: string; boton?: string }[];
+
+  if (!accesos.length) return null;
+
+  return (
+    <section aria-labelledby="titulo-accesos" className="flex flex-col gap-4">
+      <h2 id="titulo-accesos" className="text-[1.05rem] font-semibold">
+        Accesos rápidos
+      </h2>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {accesos.map((a) => (
+          <Card key={a.titulo} className="flex flex-col gap-3 p-5">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-[0.95rem] font-semibold">{a.titulo}</h3>
+              <p className="text-[0.88rem] break-words text-muted">{a.detalle}</p>
+            </div>
+            {a.href && (
+              <ButtonLink href={a.href} target="_blank" rel="noopener noreferrer" variant="ghost" size="sm" className="mt-auto self-start">
+                {a.boton}
+                <span className="sr-only"> (se abre en otra pestaña)</span>
+              </ButtonLink>
+            )}
+          </Card>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function sinProtocolo(url: string) {
+  return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }

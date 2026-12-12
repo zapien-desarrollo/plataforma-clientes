@@ -7,8 +7,8 @@ import { NextResponse, type NextRequest } from "next/server";
  * controlan los layouts (src/lib/auth.ts) y, sobre todo, RLS en la base.
  */
 
-// Rutas que se ven sin sesión.
-const PUBLICAS = ["/ingresar", "/recuperar", "/auth/"];
+// Rutas que se ven sin sesión (el muestrario no tiene datos).
+const PUBLICAS = ["/ingresar", "/recuperar", "/auth/", "/muestrario"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

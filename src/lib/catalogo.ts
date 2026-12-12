@@ -33,3 +33,14 @@ export function fechaCorta(iso: string | null | undefined): string {
   const [anio, mes, dia] = iso.slice(0, 10).split("-");
   return `${dia}/${mes}/${anio}`;
 }
+
+/** Momento (timestamp) → "11/12/2026" en hora de Argentina. */
+export function fechaAr(iso: string | null | undefined): string {
+  if (!iso) return "";
+  return new Intl.DateTimeFormat("es-AR", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date(iso));
+}

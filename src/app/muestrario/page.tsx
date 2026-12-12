@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { BarraEtapas } from "@/components/cliente/barra-etapas";
+import { MenuCuenta } from "@/components/marco/menu-cuenta";
+import { Aviso } from "@/components/ui/aviso";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -146,6 +149,30 @@ export default function Muestrario() {
         <div className="rounded-brand border border-gold-soft bg-gold-soft px-4 py-3 text-sm">
           Tu acceso vence el 15/01. <strong className="font-semibold">Activá el mantenimiento</strong> para seguir
           viendo los tutoriales y hablar con soporte.
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Avisos">
+        <Aviso>Tu acceso a la plataforma vence el 15/01.</Aviso>
+        <Aviso tono="error">El mail o la contraseña no son correctos.</Aviso>
+        <Aviso tono="ok">Cambios guardados.</Aviso>
+      </Seccion>
+
+      <Seccion titulo="Etapas de la tienda">
+        <BarraEtapas etapa="carga_productos" />
+        <BarraEtapas etapa="publicada" />
+      </Seccion>
+
+      <Seccion titulo="Menú de la cuenta">
+        <div className="flex justify-end">
+          <MenuCuenta
+            nombre="Ana"
+            email="ana@ejemplo.com"
+            links={[
+              { href: "/mi-plan", texto: "Mi plan" },
+              { href: "/cuenta/contrasena", texto: "Cambiar contraseña" },
+            ]}
+          />
         </div>
       </Seccion>
 
