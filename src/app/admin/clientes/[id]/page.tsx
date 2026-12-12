@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireStaff } from "@/lib/auth";
 import { fechaAr } from "@/lib/catalogo";
@@ -49,6 +50,12 @@ async function Ficha({ params, searchParams }: Pick<PageProps<"/admin/clientes/[
       supabase.from("respuestas").select("valor, updated_at, preguntas(texto, orden)").eq("cliente_id", id),
     ]);
   if (!cliente) notFound();
+  const { count: sinLeer } = await supabase
+    .from("mensajes")
+    .select("id", { count: "exact", head: true })
+    .eq("cliente_id", cliente.id)
+    .eq("de_zapien", false)
+    .is("leido_at", null);
 
   const invitacion = await estadoInvitacion(cliente.usuario_id);
 
@@ -66,6 +73,10 @@ async function Ficha({ params, searchParams }: Pick<PageProps<"/admin/clientes/[
       {query.invitacion === "error" && (
         <Aviso tono="error">El cliente quedó guardado, pero no se pudo mandar la invitación. Probá de nuevo desde acá.</Aviso>
       )}
+
+      <ButtonLink href={`/admin/clientes/${cliente.id}/chat`} variant="dark" size="sm" className="self-start">
+        Abrir el chat{sinLeer ? ` (${sinLeer} sin leer)` : ""}
+      </ButtonLink>
 
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-brand border border-line bg-surface p-5">
         <div className="flex flex-col gap-1">

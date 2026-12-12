@@ -68,7 +68,7 @@ async function ListaClientes() {
             <th className="px-4 py-3 font-semibold">Plataforma</th>
             <th className="px-4 py-3 font-semibold">Etapa</th>
             <th className="px-4 py-3 text-right font-semibold">Pendientes</th>
-            <th className="px-4 py-3 text-right font-semibold">Sin leer</th>
+            <th className="px-4 py-3 text-right font-semibold">Mensajes</th>
           </tr>
         </thead>
         <tbody>
@@ -93,7 +93,10 @@ async function ListaClientes() {
               <td className="px-4 py-3">{ETAPA_TEXTO[c.etapa]}</td>
               <td className="px-4 py-3 text-right tabular-nums">{porPendientes[c.id] ?? 0}</td>
               <td className="px-4 py-3 text-right tabular-nums">
-                {porMensajes[c.id] ? <Badge tone="dark">{porMensajes[c.id]}</Badge> : <span className="text-muted">0</span>}
+                <Link href={`/admin/clientes/${c.id}/chat`} className="inline-flex items-center gap-2 text-[0.85rem] font-medium text-gold-text underline-offset-4 hover:underline">
+                  {porMensajes[c.id] ? <Badge tone="dark">{porMensajes[c.id]}</Badge> : null}
+                  Chat
+                </Link>
               </td>
             </tr>
           ))}
