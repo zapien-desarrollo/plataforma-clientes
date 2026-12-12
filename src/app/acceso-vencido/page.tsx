@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Cuenta } from "@/components/marco/encabezado";
+import { BotonSalir } from "@/components/marco/boton-salir";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Logo } from "@/components/ui/logo";
 import { getAcceso } from "@/lib/auth";
@@ -49,8 +49,8 @@ async function Contenido() {
         Para seguir viendo los tutoriales y hablar con soporte, activá el mantenimiento. Escribile a Zapien por el
         mismo medio con el que contrataste tu tienda y lo activamos.
       </p>
-      <div className="flex items-center gap-4 text-[0.88rem]">
-        <Cuenta email="" />
+      <div>
+        <BotonSalir />
       </div>
     </>
   );

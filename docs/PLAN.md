@@ -47,9 +47,10 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 3 — Inicio del cliente
 
-- [ ] Layout del cliente: menú (Inicio, Pendientes, Tutoriales, Soporte) y menú de cuenta.
-- [ ] Bienvenida personalizada, próximo paso y barra de etapas.
-- [ ] Accesos rápidos a la tienda cuando está publicada.
+- [x] Layout del cliente: menú (Inicio, Pendientes, Tutoriales, Soporte) y menú de cuenta.
+      Pendientes sale del menú al publicar. Las secciones son provisorias hasta su fase.
+- [x] Bienvenida personalizada, próximo paso y barra de etapas.
+- [x] Accesos rápidos a la tienda cuando está publicada.
 
 ## Fase 4 — Pendientes y formulario
 

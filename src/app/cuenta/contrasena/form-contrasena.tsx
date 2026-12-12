@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Aviso } from "@/components/ui/aviso";
@@ -32,6 +33,11 @@ export function FormContrasena() {
         <BotonEnviar block pendiente="Guardando…">
           Guardar contraseña
         </BotonEnviar>
+        {!bienvenida && (
+          <Link href="/" className="self-start text-[0.9rem] font-medium text-gold-text underline underline-offset-4">
+            Volver sin cambiarla
+          </Link>
+        )}
       </form>
     </>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cuenta } from "@/components/marco/encabezado";
+import { BotonSalir } from "@/components/marco/boton-salir";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Logo } from "@/components/ui/logo";
 
@@ -18,8 +18,8 @@ export default function PaginaSinFicha() {
             Entraste bien, pero no encontramos una tienda asociada a tu mail. Avisale a Zapien para que lo revise.
           </p>
         </header>
-        <div className="flex items-center gap-4 text-[0.88rem]">
-          <Cuenta email="" />
+        <div>
+          <BotonSalir />
         </div>
       </div>
     </main>
