@@ -1,0 +1,35 @@
+import type { Database } from "@/lib/database.types";
+import { Constants } from "@/lib/database.types";
+
+type Enums = Database["public"]["Enums"];
+
+/** Textos que se muestran para cada valor de la base. */
+
+export const ETAPAS = Constants.public.Enums.etapa;
+export const ETAPA_TEXTO: Record<Enums["etapa"], string> = {
+  formulario: "Formulario",
+  diseno: "Diseño",
+  carga_productos: "Carga de productos",
+  revision: "Revisión",
+  publicada: "Publicada",
+};
+
+export const PLATAFORMAS = Constants.public.Enums.plataforma;
+export const PLATAFORMA_TEXTO: Record<Enums["plataforma"], string> = {
+  tiendanube: "Tiendanube",
+  shopify: "Shopify",
+  woocommerce: "WooCommerce",
+};
+
+export const MONEDAS = Constants.public.Enums.moneda;
+export const MONEDA_TEXTO: Record<Enums["moneda"], string> = {
+  ARS: "Pesos (Argentina)",
+  USD: "Dólares (resto)",
+};
+
+/** Fecha "2026-01-15" → "15/01/2026" sin corrimientos de zona horaria. */
+export function fechaCorta(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const [anio, mes, dia] = iso.slice(0, 10).split("-");
+  return `${dia}/${mes}/${anio}`;
+}
