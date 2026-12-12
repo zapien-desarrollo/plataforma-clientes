@@ -30,7 +30,8 @@ const NOS_TOCA: Record<Exclude<Etapa, "publicada">, string> = {
 async function Contenido() {
   const { acceso, cliente } = await getMiCliente();
   const publicada = cliente.etapa === "publicada";
-  const pendientes = publicada ? [] : await getPendientesAbiertos();
+  // Después de publicada también puede tener pendientes (por ejemplo, si sube de plan).
+  const pendientes = await getPendientesAbiertos();
 
   return (
     <div className="flex max-w-3xl flex-col gap-10">
@@ -54,9 +55,7 @@ async function Contenido() {
         </Aviso>
       )}
 
-      {publicada ? (
-        <AccesosRapidos cliente={cliente} />
-      ) : pendientes.length > 0 ? (
+      {pendientes.length > 0 && (
         <Card highlight className="flex flex-col gap-4">
           <Eyebrow>Tu próximo paso</Eyebrow>
           <div className="flex flex-col gap-2">
@@ -76,12 +75,18 @@ async function Contenido() {
             )}
           </div>
         </Card>
+      )}
+
+      {publicada ? (
+        <AccesosRapidos cliente={cliente} />
       ) : (
-        <Card className="flex flex-col gap-2">
-          <Eyebrow>Ahora nos toca a nosotros</Eyebrow>
-          <p className="font-medium">{NOS_TOCA[cliente.etapa as Exclude<Etapa, "publicada">]}</p>
-          <p className="text-[0.9rem] text-muted">No tenés nada pendiente. Si necesitamos algo, va a aparecer acá.</p>
-        </Card>
+        pendientes.length === 0 && (
+          <Card className="flex flex-col gap-2">
+            <Eyebrow>Ahora nos toca a nosotros</Eyebrow>
+            <p className="font-medium">{NOS_TOCA[cliente.etapa as Exclude<Etapa, "publicada">]}</p>
+            <p className="text-[0.9rem] text-muted">No tenés nada pendiente. Si necesitamos algo, va a aparecer acá.</p>
+          </Card>
+        )
       )}
 
       <BarraEtapas etapa={cliente.etapa} />

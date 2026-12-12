@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { BotonEnviar } from "@/components/ui/boton-enviar";
 import { Checkbox, Field, Input, Select } from "@/components/ui/field";
-import { ETAPA_TEXTO, PLATAFORMA_TEXTO } from "@/lib/catalogo";
+import { ETAPA_TEXTO, PLATAFORMA_TEXTO, TIPO_TRABAJO_TEXTO } from "@/lib/catalogo";
 import type { Database } from "@/lib/database.types";
 import type { EstadoCliente } from "./acciones";
 
@@ -65,6 +65,22 @@ export function FormCliente({ accion, planes, cliente, emailEditable, textoBoton
       <Seccion titulo="Tienda">
         <Field label="Nombre de la tienda" required error={err("nombre_tienda")}>
           {(p) => <Input {...p} name="nombre_tienda" defaultValue={v("nombre_tienda")} />}
+        </Field>
+        <Field
+          label="Tipo de trabajo"
+          required
+          error={err("tipo_trabajo")}
+          hint="Decide qué preguntas del formulario le aparecen."
+        >
+          {(p) => (
+            <Select {...p} name="tipo_trabajo" defaultValue={v("tipo_trabajo") || "tienda_nueva"}>
+              {Object.entries(TIPO_TRABAJO_TEXTO).map(([id, nombre]) => (
+                <option key={id} value={id}>
+                  {nombre}
+                </option>
+              ))}
+            </Select>
+          )}
         </Field>
         <Field label="Plataforma" required error={err("plataforma")}>
           {(p) => (

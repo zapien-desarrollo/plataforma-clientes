@@ -38,7 +38,7 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin/preguntas">, "sear
   const supabase = await createClient();
   const { data: preguntas } = await supabase
     .from("preguntas")
-    .select("id, texto, tipo, obligatoria, activa, plataformas, planes(nombre)")
+    .select("id, texto, tipo, obligatoria, activa, plataformas, tipos_trabajo, planes(nombre)")
     .order("activa", { ascending: false })
     .order("orden");
 
@@ -49,13 +49,14 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin/preguntas">, "sear
         <p className="text-muted">Todavía no hay preguntas.</p>
       ) : (
         <div className="overflow-x-auto rounded-brand border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-left text-[0.9rem]">
+          <table className="w-full min-w-[820px] text-left text-[0.9rem]">
             <thead className="border-b border-line text-[0.75rem] tracking-[0.06em] text-muted uppercase">
               <tr>
                 <th className="px-4 py-3 font-semibold">Pregunta</th>
                 <th className="px-4 py-3 font-semibold">Tipo</th>
                 <th className="px-4 py-3 font-semibold">Plan mínimo</th>
                 <th className="px-4 py-3 font-semibold">Plataformas</th>
+                <th className="px-4 py-3 font-semibold">Para</th>
               </tr>
             </thead>
             <tbody>
@@ -74,6 +75,11 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin/preguntas">, "sear
                   <td className="px-4 py-3">{q.planes?.nombre}</td>
                   <td className="px-4 py-3">
                     {q.plataformas?.length ? q.plataformas.map((p) => PLATAFORMA_TEXTO[p]).join(", ") : "Todas"}
+                  </td>
+                  <td className="px-4 py-3">
+                    {q.tipos_trabajo?.length
+                      ? q.tipos_trabajo.map((t) => (t === "rediseno" ? "Rediseños" : "Tiendas nuevas")).join(", ")
+                      : "Todos"}
                   </td>
                 </tr>
               ))}

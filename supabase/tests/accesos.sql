@@ -26,7 +26,7 @@ declare
   u5 uuid := gen_random_uuid();  -- + IA con la mensualidad cortada, armándose, WooCommerce
 
   c1 uuid; c2 uuid; c3 uuid; c4 uuid; c5 uuid;
-  t_tn uuid; q_ia uuid;
+  t_tn uuid; q_ia uuid; q_nueva uuid; q_redis uuid;
   p_form1 uuid; p_fotos1 uuid; p_c2 uuid;
   m1 uuid; m2 uuid;
 begin
@@ -468,6 +468,77 @@ begin
   end;
 
   execute 'reset role';
+
+  -- ------------------------------------------------------------------------
+  -- Tipo de trabajo: tienda nueva o rediseño (c1 es tienda nueva)
+  -- ------------------------------------------------------------------------
+  insert into public.preguntas (clave, texto, plan_minimo, tipos_trabajo, obligatoria)
+  values ('prueba_nueva', 'Solo tiendas nuevas', 'tienda', '{tienda_nueva}', true)
+  returning id into q_nueva;
+  insert into public.preguntas (clave, texto, plan_minimo, tipos_trabajo, obligatoria)
+  values ('prueba_rediseno', 'Solo rediseños', 'tienda', '{rediseno}', true)
+  returning id into q_redis;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*) filter (where clave = 'prueba_nueva'), count(*) filter (where clave = 'prueba_rediseno')
+  into n, n2 from public.preguntas;
+  if n <> 1 or n2 <> 0 then
+    fallos := fallos || format('c1 (tienda nueva) ve nueva=%s rediseño=%s (esperado 1 y 0)', n, n2);
+  end if;
+  execute 'reset role';
+
+  update public.clientes set tipo_trabajo = 'rediseno' where id = c1;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*) filter (where clave = 'prueba_nueva'), count(*) filter (where clave = 'prueba_rediseno')
+  into n, n2 from public.preguntas;
+  if n <> 0 or n2 <> 1 then
+    fallos := fallos || format('c1 (rediseño) ve nueva=%s rediseño=%s (esperado 0 y 1)', n, n2);
+  end if;
+
+  v := v + 1;
+  ok := false;
+  begin
+    insert into public.respuestas (cliente_id, pregunta_id, valor) values (c1, q_nueva, 'x');
+  exception when insufficient_privilege then ok := true;
+  end;
+  if not ok then fallos := fallos || 'c1 (rediseño) respondió una pregunta solo de tiendas nuevas'; end if;
+  execute 'reset role';
+
+  -- ------------------------------------------------------------------------
+  -- Datos que faltan: el formulario se abre solo al cambiar el plan
+  -- ------------------------------------------------------------------------
+  -- c2 (Tienda + Clientes) no tiene formulario. Al pasar a + IA, la pregunta de IA
+  -- (obligatoria) le falta: se le crea el pendiente.
+  update public.preguntas set obligatoria = true where id = q_ia;
+  update public.clientes set plan_id = 'tienda_clientes_ia' where id = c2;
+  v := v + 1;
+  select count(*) into n from public.pendientes
+  where cliente_id = c2 and tipo = 'formulario' and estado = 'pendiente'
+    and titulo = 'Completá los datos de tu nuevo plan';
+  if n <> 1 then fallos := fallos || format('c2 subió de plan y tiene %s formularios nuevos (esperado 1)', n); end if;
+
+  -- c1 ya había completado el formulario: se reabre el mismo, sin duplicarlo.
+  update public.pendientes set estado = 'completado', completado_at = now() where id = p_form1;
+  update public.clientes set mantenimiento_activo = true where id = c1;
+  v := v + 1;
+  select count(*), count(*) filter (where estado = 'pendiente' and id = p_form1) into n, n2
+  from public.pendientes where cliente_id = c1 and tipo = 'formulario';
+  if n <> 1 or n2 <> 1 then
+    fallos := fallos || format('c1: %s formularios, reabierto=%s (esperado 1 y 1)', n, n2);
+  end if;
+
+  -- Sin cambios de plan, mantenimiento, plataforma ni tipo, no se toca nada.
+  update public.pendientes set estado = 'completado', completado_at = now() where id = p_form1;
+  update public.clientes set rubro = 'Otro rubro' where id = c1;
+  v := v + 1;
+  if (select estado from public.pendientes where id = p_form1) <> 'completado' then
+    fallos := fallos || 'c1: se reabrió el formulario por un cambio que no afecta las preguntas';
+  end if;
 
   -- Borrar: la prueba no ejecuta DELETE (el conector de Supabase pide confirmación para
   -- cualquier borrado). Se verifica que cada tabla tenga su política de borrado solo para el staff.
