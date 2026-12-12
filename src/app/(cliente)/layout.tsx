@@ -3,6 +3,7 @@ import { Encabezado } from "@/components/marco/encabezado";
 import { MenuCuenta } from "@/components/marco/menu-cuenta";
 import { MenuSecciones, type ItemMenu } from "@/components/marco/menu-secciones";
 import { getMiCliente } from "@/lib/cliente";
+import { createClient } from "@/lib/supabase/server";
 
 export default function LayoutCliente({ children }: LayoutProps<"/">) {
   return (
@@ -27,12 +28,19 @@ export default function LayoutCliente({ children }: LayoutProps<"/">) {
 
 async function Menu() {
   const { cliente } = await getMiCliente();
+  const supabase = await createClient();
+  const { count: sinLeer } = await supabase
+    .from("mensajes")
+    .select("id", { count: "exact", head: true })
+    .eq("cliente_id", cliente.id)
+    .eq("de_zapien", true)
+    .is("leido_at", null);
   const items: ItemMenu[] = [
     { href: "/", texto: "Inicio" },
     // Pendientes solo mientras se arma la tienda.
     ...(cliente.etapa !== "publicada" ? [{ href: "/pendientes", texto: "Pendientes" }] : []),
     { href: "/tutoriales", texto: "Tutoriales" },
-    { href: "/soporte", texto: "Soporte" },
+    { href: "/soporte", texto: "Soporte", contador: sinLeer ?? 0, contadorTexto: "mensajes sin leer" },
   ];
   return <MenuSecciones raiz="/" items={items} />;
 }

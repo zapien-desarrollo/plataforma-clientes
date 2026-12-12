@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 
-export type ItemMenu = { href: string; texto: string };
+export type ItemMenu = { href: string; texto: string; contador?: number; contadorTexto?: string };
 
 /** Menú principal. La página actual va marcada con aria-current y una línea dorada. */
 export function MenuSecciones({ items, raiz }: { items: ItemMenu[]; raiz: string }) {
@@ -30,6 +30,12 @@ export function MenuSecciones({ items, raiz }: { items: ItemMenu[]; raiz: string
               )}
             >
               {item.texto}
+              {item.contador ? (
+                <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-brand bg-ink px-1.5 text-[0.72rem] font-semibold text-paper tabular-nums">
+                  {item.contador}
+                  <span className="sr-only"> {item.contadorTexto ?? "nuevos"}</span>
+                </span>
+              ) : null}
             </Link>
           </li>
         ))}

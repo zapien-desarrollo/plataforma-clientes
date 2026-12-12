@@ -68,10 +68,10 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 6 — Soporte
 
-- [ ] Chat en tiempo real cliente ↔ admin, con adjuntos.
-- [ ] Contadores de no leídos (cliente y admin).
-- [ ] Aviso de horario (lunes a viernes de 9 a 18, hora de Argentina).
-- [ ] "Pedir un cambio" (solo con mantenimiento) y gestión de estados desde el admin.
+- [x] Chat en tiempo real cliente ↔ admin, con adjuntos.
+- [x] Contadores de no leídos (cliente y admin).
+- [x] Aviso de horario (lunes a viernes de 9 a 18, hora de Argentina).
+- [x] "Pedir un cambio" (solo con mantenimiento) y gestión de estados desde el admin.
 
 ## Fase 7 — Mi plan y vencimiento
 
