@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de la marca Zapien. Fuente: ESTILO-VISUAL.md.
+ * Se borran las paletas, radios y sombras por defecto de Tailwind para que
+ * solo existan los de la marca: un `bg-blue-500` o un `rounded-xl` no compilan.
+ */
+@theme {
+  --color-*: initial;
+  --color-ink: #14161a;
+  --color-ink-2: #1f2227;
+  --color-paper: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-gold: #c9a24a; /* solo relleno, nunca texto sobre claro */
+  --color-gold-text: #7a5c14; /* acento como texto sobre claro */
+  --color-gold-soft: #f3ead2;
+  --color-muted: #5b5f66;
+  --color-line: #e2ded5;
+  --color-line-strong: #80858c;
+  --color-on-ink: #f7f5f0;
+  --color-on-ink-muted: #a3a7ad;
+  --color-danger: #b3410e;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-*: initial;
+  --radius-brand: 2px;
+
+  --shadow-*: initial;
+  --shadow-hard: 6px 6px 0 0 var(--color-ink);
+  --shadow-hard-sm: 4px 4px 0 0 var(--color-ink);
+  --shadow-hard-gold: 4px 4px 0 0 var(--color-gold);
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --tracking-title: -0.02em;
+  --tracking-eyebrow: 0.28em;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-montserrat), "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-gold-soft);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
