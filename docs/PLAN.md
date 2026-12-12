@@ -7,9 +7,10 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 0 — Base del proyecto
 
-- [ ] Crear la app Next.js (App Router, TypeScript) en este repo.
-- [ ] Tokens de diseño (colores, tipografías, radios, sombras, curva) según `ESTILO-VISUAL.md`.
-- [ ] Componentes base con la marca: botones (principal, oscuro, secundario), inputs, tarjetas, badges.
+- [x] Crear la app Next.js (App Router, TypeScript) en este repo.
+- [x] Tokens de diseño (colores, tipografías, radios, sombras, curva) según `ESTILO-VISUAL.md`.
+- [x] Componentes base con la marca: botones (principal, oscuro, secundario), inputs, tarjetas, badges.
+      Muestrario en `/muestrario` (restringirlo al admin en la fase 2).
 - [ ] Crear el proyecto de Supabase (**confirmar con el dueño** organización y región antes de crearlo).
 - [ ] Conectar el repo a Vercel (**confirmar con el dueño** antes de crear el proyecto) y cargar las
       variables de entorno.

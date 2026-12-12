@@ -30,10 +30,21 @@ No hacer nada de esto salvo que el dueño lo pida:
 
 ## Stack
 
-- **Next.js** (App Router, TypeScript). El control de acceso y las lecturas sensibles se hacen en
-  Server Components, Server Actions o Route Handlers, no en el cliente.
-- Login y sesión con Supabase Auth mediante `@supabase/ssr` (cookies), con middleware que refresca la sesión.
+- **Next.js 16** (App Router, TypeScript, `src/`). Esta versión cambió APIs respecto de versiones
+  anteriores: antes de escribir código de Next, leer la guía que corresponda en
+  `node_modules/next/dist/docs/` (ver `AGENTS.md`). Por ejemplo, `middleware` ahora se llama `proxy`
+  (`src/proxy.ts`). Están activados `cacheComponents` y `partialPrefetching`.
+- El control de acceso y las lecturas sensibles se hacen en Server Components, Server Actions o
+  Route Handlers, no en el cliente.
+- Login y sesión con Supabase Auth mediante `@supabase/ssr` (cookies), con `src/proxy.ts` que refresca la sesión.
 - Chat en tiempo real con Supabase Realtime.
+- **Estilos con Tailwind CSS 4.** Los tokens de la marca están en `src/app/globals.css` (`@theme`):
+  la paleta, los radios y las sombras por defecto de Tailwind están **borrados**, así que solo existen
+  los de la marca (`bg-ink`, `text-gold-text`, `rounded-brand`, `shadow-hard`, `ease-brand`, `font-display`…).
+- Componentes base en `src/components/ui/` (Button, ButtonLink, Field, Input, Select, Textarea, Card,
+  Badge, Eyebrow, Logo). Usarlos antes de crear estilos nuevos. Muestrario en `/muestrario`.
+
+Comandos: `npm run dev`, `npm run build`, `npm run lint`.
 
 ## Plataformas
 
@@ -160,7 +171,7 @@ que se haga para la plataforma. Lo más fácil de romper sin darse cuenta:
 - Sin sombras difuminadas. Solo la sombra dura `6px 6px 0 0 #14161A` para destacar una pieza
   y `4px 4px 0 0` en el hover de botones.
 - Montserrat para títulos, Inter para texto. Escala contenida: es una herramienta de uso diario.
-- Logos solo desde `marca/`, usando la versión que corresponde al fondo (tinta sobre claro, hueso sobre oscuro).
+- Logos solo desde `public/marca/`, usando la versión que corresponde al fondo (tinta sobre claro, hueso sobre oscuro).
 - Nada con cara de plantilla: si un componente sale de una librería, se adapta a la marca antes de usarlo.
 
 Al implementar:

@@ -3,7 +3,7 @@
 La plataforma de clientes tiene que verse como parte de la misma marca que la landing
 (https://zapien-desarrollo.vercel.app, repo `zapien-desarrollo/landing-page-josequispe`,
 `styles.css`). Todo lo de acá sale de ahí y del manual de marca "Zapien" (design system en claude.ai).
-Los logos están en `marca/`.
+Los logos están en `public/marca/`.
 
 ## Gustos del dueño
 
@@ -55,7 +55,7 @@ Los logos están en `marca/`.
 - **Sobre fondo oscuro:** fondo blanco hueso, texto tinta. Hover: sombra dura dorada.
 - Tamaño normal `15px 28px` de padding, chico `10px 18px`. Texto `0.94rem`.
 
-## Logos (`marca/`)
+## Logos (`public/marca/`)
 
 - `zapien-wordmark-ink.png`: nombre en tinta, para fondos claros.
 - `zapien-wordmark-paper.png`: nombre en blanco hueso, para fondos oscuros.
