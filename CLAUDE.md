@@ -64,7 +64,11 @@ Se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las 
   en la organización `josequispe9`. Base de datos Postgres, autenticación y archivos chicos (adjuntos del chat).
   Con el plan gratuito el proyecto se pausa tras una semana sin uso: pasar a Pro antes de sumar clientes reales.
   - Los cambios de esquema van como migraciones versionadas en el repo (`supabase/migrations/`),
-    no como cambios sueltos en el panel. Probar en local o en una rama de Supabase antes de producción.
+    no como cambios sueltos en el panel. Mientras no haya clientes reales se aplican directo al
+    proyecto con el conector MCP (`apply_migration`); después, probar antes en una rama de Supabase.
+    Tras aplicar una, renombrar el archivo con la versión que devuelve `list_migrations` y
+    regenerar `src/lib/database.types.ts`. Si el conector rechaza la migración (pasa con las que
+    borran algo), pedirle al dueño que la corra en el SQL Editor y anotarlo en el archivo.
   - **Row Level Security activado en todas las tablas** con datos de clientes.
   - La `service_role` key solo se usa en el servidor; jamás en el navegador ni en el repo.
   - Antes de tocar el esquema, revisar las tablas existentes; después de cambiarlo, correr los advisors
@@ -75,6 +79,36 @@ Se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las 
   Que un link se comparta no es un problema: son tutoriales de herramientas que el cliente no tiene.
 
 No crear proyectos, bases ni deploys de producción, ni cambiar dominios, sin confirmarlo con el dueño.
+
+## Base de datos
+
+Tablas en `public`: `planes`, `perfiles` (rol de cada usuario), `clientes` (un cliente = una tienda),
+`preguntas`, `respuestas`, `pendientes`, `tutoriales`, `mensajes`, `pedidos_cambio`. Bucket privado
+`adjuntos` (10 MB por archivo, ruta `<cliente_id>/<archivo>`). Realtime activado en `mensajes`.
+
+**Todas las reglas de acceso están en `supabase/migrations/*_accesos.sql`.** Funciones internas
+(esquema `private`, no expuesto): `tiene_acceso`, `acceso_vence_el`, `orden_plan_efectivo`,
+`mi_contexto`, `mi_cliente_id`, `recurso_visible`, `es_staff`. Si cambia una regla de negocio
+(por ejemplo, los 30 días), se cambia ahí y en ningún otro lado.
+
+Funciones que usa la app (`supabase.rpc(...)`):
+- `mi_acceso()`: si el usuario puede entrar, cuándo vence y qué plan cuenta. Funciona con el acceso vencido.
+- `mis_tutoriales()`: tutoriales de su plataforma; los de planes superiores vienen con `bloqueado` y sin video.
+- `completar_pendiente(id)`: el cliente marca un pendiente hecho (el del formulario exige las obligatorias).
+- `marcar_mensajes_leidos(cliente_id)`: marca leídos los mensajes del otro lado del chat.
+
+Cómo funciona:
+- Al crearse un usuario en Auth, un trigger le crea el perfil con rol `cliente` y lo vincula con la
+  ficha de `clientes` que tenga su mismo mail. El rol nunca sale de los metadatos del usuario.
+- Para hacer admin a alguien: `update public.perfiles set rol = 'admin' where id = '<uuid>'` (SQL, como dueño).
+- Un plan con mensualidad y `mantenimiento_activo = false` cuenta como Tienda (`plan_efectivo`).
+- Al pasar un cliente a `publicada` se guarda sola la `fecha_entrega`.
+- Los precios están cargados en la base, no en el repo.
+
+**Prueba de accesos:** `supabase/tests/accesos.sql` (55 verificaciones). Se corre con `execute_sql`
+o pegándola en el SQL Editor de Supabase, y siempre deshace todo; tiene que terminar en `PRUEBAS OK`.
+No usa `DELETE`: el conector de Supabase pide confirmación para borrar y la rechaza. Correrla después de cada cambio en
+las reglas de acceso, y sumarle casos cuando se agreguen tablas o funciones.
 
 ## Planes
 

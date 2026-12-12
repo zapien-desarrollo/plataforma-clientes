@@ -17,7 +17,7 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 1 — Base de datos y accesos
 
-- [ ] Esquema inicial (migraciones en `supabase/migrations/`):
+- [x] Esquema inicial (migraciones en `supabase/migrations/`):
   - `perfiles`: usuario de Auth + rol (`admin`, `equipo`, `cliente`).
   - `planes`: id, nombre, orden, qué incluye, precios por moneda.
   - `clientes`: datos del alta (nombre, mail, rubro, nombre de la tienda, plataforma, plan,
@@ -26,10 +26,13 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
   - `pendientes`: tipo (formulario, fotos en Drive, acceso de colaborador, otro), estado.
   - `tutoriales`: título, video de YouTube, plan mínimo, plataformas, orden.
   - `mensajes` del chat (con adjuntos) y `pedidos_cambio` con su estado.
-- [ ] Función única de acceso (plan, mantenimiento, fecha de entrega → qué puede ver) y políticas RLS.
-- [ ] Bucket de Storage para adjuntos del chat, con límite de tamaño y RLS.
-- [ ] Datos de prueba: los tres planes, preguntas provisorias, un cliente de ejemplo por plan.
-- [ ] Advisors de seguridad y performance sin alertas.
+- [x] Función única de acceso (plan, mantenimiento, fecha de entrega → qué puede ver) y políticas RLS.
+      Prueba en `supabase/tests/accesos.sql`.
+- [x] Bucket de Storage para adjuntos del chat, con límite de tamaño y RLS.
+- [x] Datos iniciales: los tres planes (precios cargados en la base, no en el repo) y preguntas
+      provisorias. Los clientes de ejemplo viven en la prueba de accesos, que no deja datos.
+- [x] Advisors de seguridad y performance revisados. Quedan como aceptados: las 4 funciones `public.*`
+      que llama la app (son su API y validan quién llama) y los índices "sin uso" (base vacía).
 
 ## Fase 2 — Login y alta de clientes
 
