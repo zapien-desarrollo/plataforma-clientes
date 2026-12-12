@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { BarraEtapas } from "@/components/cliente/barra-etapas";
+import { BienvenidaInicio } from "@/components/bienvenida/bienvenida-inicio";
 import { Aviso } from "@/components/ui/aviso";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,6 +9,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { fechaCorta } from "@/lib/catalogo";
 import { getMiCliente, getPendientesAbiertos } from "@/lib/cliente";
 import { getPlanes } from "@/lib/planes";
+import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 
 type Etapa = Database["public"]["Enums"]["etapa"];
@@ -29,10 +31,15 @@ const NOS_TOCA: Record<Exclude<Etapa, "publicada">, string> = {
 };
 
 async function Contenido() {
-  const { acceso, cliente } = await getMiCliente();
+  const { usuario, acceso, cliente } = await getMiCliente();
   const publicada = cliente.etapa === "publicada";
   // Después de publicada también puede tener pendientes (por ejemplo, si sube de plan).
-  const [pendientes, planes] = await Promise.all([getPendientesAbiertos(), getPlanes()]);
+  const supabase = await createClient();
+  const [pendientes, planes, { data: perfil }] = await Promise.all([
+    getPendientesAbiertos(),
+    getPlanes(),
+    supabase.from("perfiles").select("bienvenida_vista_at").eq("id", usuario.id).maybeSingle(),
+  ]);
   // El plan que cuenta (con la mensualidad sin activar, Tienda), igual que en Mi plan.
   const plan = planes.find((p) => p.id === acceso.plan_efectivo);
 
@@ -98,6 +105,22 @@ async function Contenido() {
       )}
 
       <BarraEtapas etapa={cliente.etapa} />
+
+      {/* Se abre sola la primera vez; después, desde "Ver la bienvenida" en el menú de la cuenta. */}
+      <BienvenidaInicio
+        yaVista={Boolean(perfil?.bienvenida_vista_at)}
+        datos={{
+          nombre: cliente.nombre,
+          tienda: cliente.nombre_tienda,
+          plan: plan?.nombre ?? null,
+          rediseno: cliente.tipo_trabajo === "rediseno",
+          publicada,
+          mantenimiento: acceso.mantenimiento_activo,
+          muestraPendientes: !publicada || pendientes.length > 0,
+          primerPendiente: pendientes[0] ? { tipo: pendientes[0].tipo, titulo: pendientes[0].titulo } : null,
+          nosToca: publicada ? undefined : NOS_TOCA[cliente.etapa as Exclude<Etapa, "publicada">],
+        }}
+      />
     </div>
   );
 }

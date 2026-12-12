@@ -23,6 +23,7 @@ export function MenuSecciones({ items, raiz }: { items: ItemMenu[]; raiz: string
           <li key={item.href}>
             <Link
               href={item.href}
+              data-seccion={item.href}
               aria-current={actual(item.href) ? "page" : undefined}
               className={cn(
                 "block border-b-2 border-transparent py-1 whitespace-nowrap text-muted transition-colors duration-200 ease-brand hover:text-ink",

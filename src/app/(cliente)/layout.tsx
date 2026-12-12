@@ -54,6 +54,7 @@ async function Cuenta() {
       email={usuario.email}
       links={[
         { href: "/mi-plan", texto: "Mi plan" },
+        { href: "/?bienvenida", texto: "Ver la bienvenida" },
         { href: "/cuenta/contrasena", texto: "Cambiar contraseña" },
       ]}
     />

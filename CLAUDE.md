@@ -98,6 +98,8 @@ Funciones que usa la app (`supabase.rpc(...)`):
 - `mis_tutoriales()`: tutoriales de su plataforma; los de planes superiores vienen con `bloqueado` y sin video.
 - `completar_pendiente(id)`: el cliente marca un pendiente hecho (el del formulario exige las obligatorias).
 - `marcar_mensajes_leidos(cliente_id)`: marca leídos los mensajes del otro lado del chat.
+- `marcar_bienvenida_vista()`: el cliente marca vista la bienvenida (`perfiles.bienvenida_vista_at`); se
+  abre sola hasta entonces y después desde "Ver la bienvenida" (`src/components/bienvenida/`).
 
 Cómo funciona:
 - Al crearse un usuario en Auth, un trigger le crea el perfil con rol `cliente` y lo vincula con la

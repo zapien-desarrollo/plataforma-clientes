@@ -232,6 +232,7 @@ export type Database = {
       }
       perfiles: {
         Row: {
+          bienvenida_vista_at: string | null
           created_at: string
           id: string
           nombre: string | null
@@ -240,6 +241,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          bienvenida_vista_at?: string | null
           created_at?: string
           id: string
           nombre?: string | null
@@ -247,6 +249,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bienvenida_vista_at?: string | null
           created_at?: string
           id?: string
           nombre?: string | null
@@ -444,6 +447,10 @@ export type Database = {
     Functions: {
       completar_pendiente: {
         Args: { p_pendiente_id: string }
+        Returns: undefined
+      }
+      marcar_bienvenida_vista: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       marcar_mensajes_leidos: {

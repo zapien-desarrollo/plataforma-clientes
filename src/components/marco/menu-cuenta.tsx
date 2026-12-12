@@ -14,6 +14,7 @@ export function MenuCuenta({ nombre, email, links }: { nombre: string; email: st
       <button
         type="button"
         popoverTarget="menu-cuenta"
+        data-seccion="cuenta"
         className="menu-cuenta-boton flex cursor-pointer items-center gap-2 rounded-brand border border-line px-3 py-1.5 text-[0.88rem] font-medium transition-colors duration-200 ease-brand hover:border-ink"
       >
         <span className="max-w-[14ch] truncate">{nombre}</span>
