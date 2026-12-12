@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { fechaCorta } from "@/lib/catalogo";
 import { getMiCliente, getPendientesAbiertos } from "@/lib/cliente";
+import { getPlanes } from "@/lib/planes";
 import type { Database } from "@/lib/database.types";
 
 type Etapa = Database["public"]["Enums"]["etapa"];
@@ -31,13 +32,20 @@ async function Contenido() {
   const { acceso, cliente } = await getMiCliente();
   const publicada = cliente.etapa === "publicada";
   // Después de publicada también puede tener pendientes (por ejemplo, si sube de plan).
-  const pendientes = await getPendientesAbiertos();
+  const [pendientes, planes] = await Promise.all([getPendientesAbiertos(), getPlanes()]);
+  // El plan que cuenta (con la mensualidad sin activar, Tienda), igual que en Mi plan.
+  const plan = planes.find((p) => p.id === acceso.plan_efectivo);
 
   return (
     <div className="flex max-w-3xl flex-col gap-10">
       <header className="flex flex-col gap-3">
         <Eyebrow>{cliente.nombre_tienda}</Eyebrow>
         <h1 className="text-[clamp(1.8rem,3vw,2.4rem)] font-bold tracking-title">Hola, {cliente.nombre}</h1>
+        {plan && (
+          <p className="text-[0.92rem]">
+            Tu plan: <span className="font-semibold">{plan.nombre}</span>
+          </p>
+        )}
         <p className="text-muted">
           {publicada
             ? "Tu tienda ya está publicada. Desde acá podés aprender a usarla y hablar con nosotros."

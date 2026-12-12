@@ -65,3 +65,13 @@ export async function guardarPregunta(id: string | null, _prev: EstadoPregunta, 
   revalidatePath("/admin/preguntas");
   redirect("/admin/preguntas?guardada=1");
 }
+
+/** Borra la pregunta y, con ella, las respuestas que tenga (no se pueden recuperar). */
+export async function borrarPregunta(id: string): Promise<EstadoPregunta> {
+  await requireStaff();
+  const supabase = await createClient();
+  const { error } = await supabase.from("preguntas").delete().eq("id", id);
+  if (error) return { error: "No se pudo borrar la pregunta. Probá de nuevo." };
+  revalidatePath("/admin/preguntas");
+  redirect("/admin/preguntas?borrada=1");
+}

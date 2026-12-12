@@ -34,7 +34,7 @@ export default function PaginaPreguntas({ searchParams }: PageProps<"/admin/preg
 
 async function Lista({ searchParams }: Pick<PageProps<"/admin/preguntas">, "searchParams">) {
   await requireStaff();
-  const { guardada } = await searchParams;
+  const { guardada, borrada } = await searchParams;
   const supabase = await createClient();
   const { data: preguntas } = await supabase
     .from("preguntas")
@@ -45,6 +45,7 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin/preguntas">, "sear
   return (
     <>
       {guardada && <Aviso tono="ok">Pregunta guardada.</Aviso>}
+      {borrada && <Aviso tono="ok">Pregunta borrada.</Aviso>}
       {!preguntas?.length ? (
         <p className="text-muted">Todavía no hay preguntas.</p>
       ) : (
