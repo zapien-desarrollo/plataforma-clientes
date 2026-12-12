@@ -56,7 +56,7 @@ Se trabaja con **GitHub**, **Vercel** y **Supabase**. Claude tiene acceso a las 
   `main` por pull request. Commits y push solo cuando el dueño lo pide.
 - **Vercel:** proyecto `plataforma-clientes` en el equipo `josequispe-freelance` (plan Hobby), conectado
   al repo. Cada PR genera un preview; `main` es producción. Funciones en `gru1` (São Paulo, junto a la base).
-  Por ahora se usa la dirección gratuita de Vercel (`*.vercel.app`), sin dominio propio.
+  Por ahora se usa la dirección gratuita de Vercel, sin dominio propio: https://plataforma-clientes-fawn.vercel.app
   Las variables de entorno se cargan en Vercel, nunca en el repo (ver `.env.example`); para traerlas
   al local: `vercel env pull`. El conector MCP de Vercel no tiene permiso de escritura en este equipo:
   para crear o cambiar cosas usar la CLI `vercel` con `--scope josequispe-freelance`.
