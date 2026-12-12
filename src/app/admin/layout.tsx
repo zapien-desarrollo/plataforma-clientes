@@ -16,6 +16,7 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
               items={[
                 { href: "/admin", texto: "Clientes" },
                 { href: "/admin/preguntas", texto: "Preguntas" },
+                { href: "/admin/tutoriales", texto: "Tutoriales" },
               ]}
             />
           </Suspense>

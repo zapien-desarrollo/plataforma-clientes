@@ -62,8 +62,8 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
 
 ## Fase 5 — Tutoriales
 
-- [ ] Admin: cargar y ordenar tutoriales (link de YouTube, plan mínimo, plataformas).
-- [ ] Cliente: lista filtrada por plataforma, con candado en los de planes superiores, y reproductor
+- [x] Admin: cargar y ordenar tutoriales (link de YouTube, plan mínimo, plataformas).
+- [x] Cliente: lista filtrada por plataforma, con candado en los de planes superiores, y reproductor
       embebido (`youtube-nocookie.com`).
 
 ## Fase 6 — Soporte
