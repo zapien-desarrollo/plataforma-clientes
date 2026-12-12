@@ -7,6 +7,7 @@ import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { guardarPregunta } from "../acciones";
 import { FormPregunta } from "../form-pregunta";
+import { BorrarPregunta } from "./borrar-pregunta";
 
 export const metadata: Metadata = { title: "Editar pregunta" };
 
@@ -32,10 +33,16 @@ async function Formulario({ params }: Pick<PageProps<"/admin/preguntas/[id]">, "
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [{ data: pregunta }, { data: planes }] = await Promise.all([
+  const [{ data: pregunta }, { data: planes }, { count: respuestas }] = await Promise.all([
     supabase.from("preguntas").select("*").eq("id", id).maybeSingle(),
     supabase.from("planes").select("id, nombre").order("orden"),
+    supabase.from("respuestas").select("pregunta_id", { count: "exact", head: true }).eq("pregunta_id", id),
   ]);
   if (!pregunta) notFound();
-  return <FormPregunta accion={guardarPregunta.bind(null, pregunta.id)} planes={planes ?? []} pregunta={pregunta} />;
+  return (
+    <>
+      <FormPregunta accion={guardarPregunta.bind(null, pregunta.id)} planes={planes ?? []} pregunta={pregunta} />
+      <BorrarPregunta id={pregunta.id} texto={pregunta.texto} respuestas={respuestas ?? 0} />
+    </>
+  );
 }
