@@ -120,3 +120,181 @@
     }
   }
 }
+
+/* ---------- Bienvenida del cliente (src/components/bienvenida) ----------
+   Diálogo a pantalla completa sobre Inicio. El velo y el recuadro de la sección usan la tinta
+   al 55 %; el recuadro "recorta" el velo con una sombra dura sin blur que cubre el resto. */
+.bienvenida {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  overflow: hidden;
+}
+.bienvenida::backdrop {
+  background: transparent;
+}
+.bienvenida-velo {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+.bienvenida-foco {
+  position: absolute;
+  border: 2px solid var(--color-gold);
+  border-radius: var(--radius-brand);
+  box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--color-ink) 55%, transparent);
+  pointer-events: none;
+}
+/* El subrayado dorado del menú, para la sección que se explica. */
+.bienvenida-foco::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  height: 2px;
+  background: var(--color-gold);
+}
+.bienvenida-tarjeta {
+  position: absolute;
+  width: min(460px, calc(100% - 24px));
+}
+/* El personaje asoma por arriba de la tarjeta, a la izquierda; su base queda detrás de ella. */
+.bienvenida-personaje {
+  position: absolute;
+  left: 20px;
+  bottom: calc(100% - 36px);
+  height: 170px;
+  z-index: 0;
+}
+.bienvenida-personaje > div {
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+@media (max-width: 639px) {
+  .bienvenida-tarjeta {
+    width: auto;
+  }
+  .bienvenida-personaje {
+    height: 130px;
+  }
+}
+.zapi-boca {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bienvenida-velo,
+  .bienvenida-foco {
+    animation: bv-aparece 0.25s var(--ease-brand) both;
+  }
+  .bienvenida-foco {
+    transition-property: top, left, width, height;
+    transition-duration: 0.35s;
+    transition-timing-function: var(--ease-brand);
+  }
+  .bienvenida-tarjeta {
+    animation: bv-sube 0.35s var(--ease-brand) both;
+    transition-property: top, left;
+    transition-duration: 0.35s;
+    transition-timing-function: var(--ease-brand);
+  }
+  /* Entra desde abajo (como en los reels, sin rebote) y después respira y se balancea apenas. */
+  .bienvenida-personaje {
+    animation: bv-entra 0.4s var(--ease-brand) 0.08s both;
+  }
+  .bienvenida-respira {
+    animation: bv-respira 3.2s ease-in-out 0.5s infinite;
+  }
+  /* El texto aparece de a una línea. */
+  .bienvenida-texto > * {
+    animation: bv-sube 0.3s var(--ease-brand) both;
+  }
+  .bienvenida-texto > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .bienvenida-texto > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  /* Zapi "habla" mientras aparece el texto: la boca abre y cierra en saltos y queda la sonrisa. */
+  .zapi-boca {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bv-habla 1.3s steps(1, end) 0.3s both;
+  }
+  .zapi-sonrisa {
+    animation: bv-calla 1.3s steps(1, end) 0.3s both;
+  }
+}
+
+@keyframes bv-aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bv-sube {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes bv-entra {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@keyframes bv-respira {
+  0%,
+  100% {
+    rotate: -1deg;
+    scale: 1 1;
+  }
+  50% {
+    rotate: 1deg;
+    scale: 1 1.012;
+  }
+}
+@keyframes bv-habla {
+  0% {
+    opacity: 1;
+    scale: 1 0.55;
+  }
+  14% {
+    scale: 1 1;
+  }
+  28% {
+    scale: 1 0.4;
+  }
+  42% {
+    scale: 1 0.9;
+  }
+  56% {
+    scale: 1 0.35;
+  }
+  70% {
+    scale: 1 0.8;
+  }
+  84% {
+    scale: 1 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bv-calla {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

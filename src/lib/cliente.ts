@@ -9,7 +9,7 @@ export const getMiCliente = cache(async () => {
   const supabase = await createClient();
   const { data: cliente } = await supabase
     .from("clientes")
-    .select("id, nombre, nombre_tienda, etapa, plataforma, url_tienda, url_admin_tienda, dominio, link_drive, planes(nombre)")
+    .select("id, nombre, nombre_tienda, etapa, plataforma, url_tienda, url_admin_tienda, dominio, link_drive, tipo_trabajo, planes(nombre)")
     .eq("id", acceso.cliente_id)
     .single();
   if (!cliente) throw new Error("No se encontró la ficha del cliente.");
