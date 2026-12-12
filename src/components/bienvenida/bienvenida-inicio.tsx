@@ -39,7 +39,13 @@ export function BienvenidaInicio({ datos, yaVista }: { datos: DatosBienvenida; y
       abierta={abierta}
       onCerrar={() => {
         setCerrada(true);
-        if (!yaVista) void createClient().rpc("marcar_bienvenida_vista");
+        // La consulta de Supabase recién se manda con then/await: sin eso no se guardaba nada.
+        if (!yaVista)
+          createClient()
+            .rpc("marcar_bienvenida_vista")
+            .then(({ error }) => {
+              if (error) console.error("No se pudo guardar que viste la bienvenida", error.message);
+            });
         if (pedida) router.replace(ruta, { scroll: false });
       }}
     />
