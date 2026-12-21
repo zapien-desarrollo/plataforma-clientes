@@ -47,7 +47,16 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin/tutoriales">, "sea
 
   return (
     <>
-      {guardado && <Aviso tono="ok">Tutorial guardado.</Aviso>}
+      {guardado && (
+        <Aviso tono="ok">
+          Tutorial guardado.{" "}
+          {guardado !== "1" && (
+            <Link href={`/admin/novedades/nueva?tutorial=${guardado}`} className="font-semibold underline underline-offset-4">
+              Avisar a los clientes
+            </Link>
+          )}
+        </Aviso>
+      )}
       {!ordenados.length ? (
         <p className="text-muted">Todavía no hay tutoriales. Subí el video como “No listado” al canal de Zapien y cargalo acá.</p>
       ) : (

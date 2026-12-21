@@ -29,6 +29,7 @@ declare
   t_tn uuid; q_ia uuid; q_nueva uuid; q_redis uuid;
   p_form1 uuid; p_fotos1 uuid; p_c2 uuid;
   m1 uuid; m2 uuid;
+  nov_todos uuid; nov_ia uuid;
 begin
   -- ------------------------------------------------------------------------
   -- Datos de prueba (como postgres)
@@ -92,6 +93,19 @@ begin
 
   insert into public.mensajes (cliente_id, autor_id, de_zapien, texto) values (c2, u_admin, true, 'Hola Dos');
   insert into public.mensajes (cliente_id, autor_id, de_zapien, texto) values (c3, u_admin, true, 'Hola Tres');
+
+  -- now() no cambia durante la prueba: las cuentas se crearon en este mismo momento.
+  insert into public.novedades (titulo, planes, plataformas, publicada_at) values
+    ('N todos', null, null, now()),
+    ('N solo Shopify', null, '{shopify}', now()),
+    ('N IA', '{tienda_clientes_ia}', null, now()),
+    ('N Clientes', '{tienda_clientes}', null, now()),
+    ('N Clientes o IA', '{tienda_clientes,tienda_clientes_ia}', null, now()),
+    ('N borrador', null, null, null),
+    ('N anterior a la cuenta', null, null, now() - interval '1 day'),
+    ('N a futuro', null, null, now() + interval '1 day');
+  select id into nov_todos from public.novedades where titulo = 'N todos';
+  select id into nov_ia from public.novedades where titulo = 'N IA';
 
   -- ------------------------------------------------------------------------
   -- Sin sesión (anon)
@@ -540,6 +554,102 @@ begin
     fallos := fallos || 'c1: se reabrió el formulario por un cambio que no afecta las preguntas';
   end if;
 
+  -- ------------------------------------------------------------------------
+  -- Novedades
+  -- ------------------------------------------------------------------------
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*), count(*) filter (where titulo = 'N todos') into n, n2 from public.novedades;
+  if n <> 1 or n2 <> 1 then fallos := fallos || format('c1 ve %s novedades (esperado 1: "todos")', n); end if;
+
+  v := v + 1;
+  begin
+    insert into public.novedades_vistas (novedad_id, usuario_id) values (nov_todos, u1);
+    update public.novedades_vistas set vista_at = now() where novedad_id = nov_todos;
+    get diagnostics n = row_count;
+    if n <> 1 then fallos := fallos || 'c1 no pudo volver a marcar una novedad'; end if;
+  exception when others then fallos := fallos || ('c1 no pudo marcar una novedad como leída: ' || sqlerrm);
+  end;
+
+  v := v + 1;
+  ok := false;
+  begin
+    insert into public.novedades_vistas (novedad_id, usuario_id) values (nov_ia, u1);
+  exception when insufficient_privilege then ok := true;
+  end;
+  if not ok then fallos := fallos || 'c1 marcó una novedad de otro plan'; end if;
+
+  v := v + 1;
+  ok := false;
+  begin
+    insert into public.novedades_vistas (novedad_id, usuario_id) values (nov_todos, u2);
+  exception when insufficient_privilege then ok := true;
+  end;
+  if not ok then fallos := fallos || 'c1 marcó una novedad como otro usuario'; end if;
+
+  v := v + 1;
+  ok := false;
+  begin
+    insert into public.novedades (titulo, publicada_at) values ('Intrusa', now());
+  exception when insufficient_privilege then ok := true;
+  end;
+  update public.novedades set titulo = 'cambiada';
+  get diagnostics n = row_count;
+  if not ok or n <> 0 then fallos := fallos || 'c1 creó o editó una novedad'; end if;
+  execute 'reset role';
+
+  -- c2 quedó en + IA (más arriba) y su tienda es Shopify: todos + Shopify + IA + Clientes o IA.
+  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*) into n from public.novedades;
+  select count(*) into n2 from public.novedades where titulo = 'N Clientes';
+  if n <> 4 or n2 <> 0 then fallos := fallos || format('c2 ve %s novedades (esperado 4, sin la de solo Clientes)', n); end if;
+  v := v + 1;
+  select count(*) into n from public.novedades_vistas;
+  if n <> 0 then fallos := fallos || 'c2 ve qué novedades leyó otro cliente'; end if;
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u3, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*) into n from public.novedades;
+  if n <> 0 then fallos := fallos || 'c3 vencido ve novedades'; end if;
+  execute 'reset role';
+
+  -- c5 es + IA con la mensualidad cortada: cuenta como Tienda, solo ve la de todos.
+  perform set_config('request.jwt.claims', json_build_object('sub', u5, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*) into n from public.novedades;
+  if n <> 1 then fallos := fallos || format('c5 ve %s novedades (esperado 1)', n); end if;
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_admin, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*) into n from public.novedades where titulo like 'N %';
+  select count(*) into n2 from public.novedades_vistas where novedad_id = nov_todos;
+  if n <> 8 or n2 <> 1 then fallos := fallos || format('admin ve %s de 8 novedades y %s de 1 lecturas', n, n2); end if;
+  v := v + 1;
+  begin
+    insert into public.novedades (titulo) values ('N del admin');
+    update public.novedades set publicada_at = now() where titulo = 'N del admin';
+    get diagnostics n = row_count;
+    if n <> 1 then fallos := fallos || 'admin no pudo publicar una novedad'; end if;
+  exception when others then fallos := fallos || ('admin no pudo crear una novedad: ' || sqlerrm);
+  end;
+  execute 'reset role';
+
+  v := v + 1;
+  ok := false;
+  begin
+    insert into public.novedades (titulo, enlace) values ('Link malo', '//otro-sitio.com');
+  exception when check_violation then ok := true;
+  end;
+  if not ok then fallos := fallos || 'se guardó una novedad con un link inválido'; end if;
+
   -- Borrar: la prueba no ejecuta DELETE (el conector de Supabase pide confirmación para
   -- cualquier borrado). Se verifica que cada tabla tenga su política de borrado solo para el staff.
   v := v + 1;
@@ -548,8 +658,8 @@ begin
   where schemaname = 'public' and cmd = 'DELETE'
     and qual like '%es_staff()%'
     and tablename in ('planes', 'clientes', 'preguntas', 'respuestas', 'tutoriales',
-                      'pendientes', 'mensajes', 'pedidos_cambio');
-  if n <> 8 then fallos := fallos || format('políticas de borrado del staff: %s de 8', n); end if;
+                      'pendientes', 'mensajes', 'pedidos_cambio', 'novedades');
+  if n <> 9 then fallos := fallos || format('políticas de borrado del staff: %s de 9', n); end if;
 
   v := v + 1;
   select count(*) into n

@@ -99,6 +99,8 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
       primera vez y después desde "Ver la bienvenida". Muestrario en `/muestrario/bienvenida`.
 - [x] Landing (`zapien-desarrollo/landing-page-josequispe`): botón "Acceso clientes" en el menú,
       que lleva a `/ingresar`. Si la plataforma cambia de dirección, cambiar ese link.
+- [x] Novedades: avisos del admin que el cliente ve al entrar, con contador de sin leer, y
+      "Avisar a los clientes" al guardar un tutorial.
 
 ## Para más adelante
 

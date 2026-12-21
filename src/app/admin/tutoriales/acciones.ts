@@ -36,14 +36,15 @@ export async function guardarTutorial(id: string | null, _prev: EstadoTutorial, 
   if (Object.keys(errores).length) return { errores, valores, error: "Revisá los campos marcados." };
 
   const supabase = await createClient();
-  const { error } = id
-    ? await supabase.from("tutoriales").update(datos).eq("id", id)
-    : await supabase.from("tutoriales").insert(datos);
+  const { data: guardado, error } = id
+    ? await supabase.from("tutoriales").update(datos).eq("id", id).select("id").single()
+    : await supabase.from("tutoriales").insert(datos).select("id").single();
   if (error) return { valores, error: "No se pudo guardar el tutorial. Probá de nuevo." };
 
   revalidatePath("/admin/tutoriales");
   revalidatePath("/tutoriales");
-  redirect("/admin/tutoriales?guardado=1");
+  // Un video publicado se puede avisar: la lista ofrece armar la novedad.
+  redirect(`/admin/tutoriales?guardado=${datos.publicado ? guardado.id : 1}`);
 }
 
 /** Borra el tutorial. Los pendientes que lo usaban quedan sin tutorial. */
@@ -52,6 +53,8 @@ export async function borrarTutorial(id: string): Promise<EstadoTutorial> {
   const supabase = await createClient();
   const { error } = await supabase.from("tutoriales").delete().eq("id", id);
   if (error) return { error: "No se pudo borrar el tutorial." };
+  // Las novedades que lo anunciaban quedan sin el botón, para que no lleve a una página que no existe.
+  await supabase.from("novedades").update({ enlace: null }).eq("enlace", `/tutoriales/${id}`);
   revalidatePath("/admin/tutoriales");
   revalidatePath("/tutoriales");
   redirect("/admin/tutoriales");
