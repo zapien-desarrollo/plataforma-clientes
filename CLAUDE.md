@@ -23,8 +23,8 @@ No hacer nada de esto salvo que el dueño lo pida:
 
 - **Pagos:** la plataforma no cobra ni se conecta a medios de pago. El admin marca a mano el plan y
   si el mantenimiento está activo.
-- **Notificaciones por fuera de la plataforma** (mail, WhatsApp, push). Solo avisos adentro
-  (contadores de no leídos). Los únicos mails son los del login (invitación, recuperar contraseña).
+- **Otras notificaciones por fuera de la plataforma** (WhatsApp, push). Los únicos mails son los del
+  login (invitación, recuperar contraseña) y los de avance de la tienda (ver "Avisos de avance").
 - **WhatsApp:** todo el soporte pasa por el chat interno. La única excepción: pedir otro plan o activar
   el mantenimiento (se habla el precio) abre WhatsApp con el mensaje ya escrito (`src/lib/planes.ts`).
 - **Integración con GoHighLevel** y **creación automática de carpetas de Drive**: más adelante.
@@ -87,7 +87,7 @@ No crear proyectos, bases ni deploys de producción, ni cambiar dominios, sin co
 
 Tablas en `public`: `planes`, `perfiles` (rol de cada usuario), `clientes` (un cliente = una tienda),
 `preguntas`, `respuestas`, `pendientes`, `tutoriales`, `mensajes`, `pedidos_cambio`, `novedades`,
-`novedades_vistas`. Bucket privado
+`novedades_vistas`, `correos`. Bucket privado
 `adjuntos` (10 MB por archivo, ruta `<cliente_id>/<archivo>`). Realtime activado en `mensajes`.
 
 **Todas las reglas de acceso están en `supabase/migrations/*_accesos.sql`.** Funciones internas
@@ -120,6 +120,14 @@ Cómo funciona:
   `publicada_at` nuevo. El cliente recibe solo las de su plan y plataforma publicadas desde que tiene
   cuenta (RLS). Los planes se eligen uno por uno (`planes`, null = todos), no por plan mínimo. Al guardar un tutorial publicado, el admin
   puede armar el aviso con "Avisar a los clientes".
+- **Avisos de avance:** al pasar una tienda a una etapa siguiente desde su ficha, el cliente recibe una
+  novedad solo para él (`novedades.cliente_id`) y un correo. Los textos por etapa están en
+  `src/lib/avance.ts` y el admin los puede cambiar, o no avisar, antes de guardar. El correo sale en el
+  momento de lunes a viernes de 8 a 18; si no, a las 8:00 del próximo día hábil (`src/lib/horario.ts`,
+  que calcula los feriados nacionales; los puentes no). Cambiar la etapa cancela el que estaba programado.
+  La cola es la tabla `correos`: `pg_cron` la mira cada 5 minutos y llama a `/api/correos`, que manda
+  (`src/lib/correos.ts`) y reintenta hasta 5 veces. La dirección de la plataforma está en
+  `src/lib/urls.ts` y en `private.despachar_correos()`: si cambia, cambiar las dos.
 - Los precios no se guardan en la plataforma (ni en la base ni en el repo): los cambios de plan se
   hablan con Zapien. En la base solo está qué incluye cada plan (`planes.incluye`).
 
@@ -129,8 +137,10 @@ pantalla va cada uno; lo que ve lo decide RLS. El alta invita con `SUPABASE_SECR
 Los mails salen por SMTP propio: el Gmail del dueño con una contraseña de aplicación, configurado en el
 panel de Supabase (Authentication → Emails → SMTP Settings), nunca en el repo. Para cambiar el remitente
 (por ejemplo, a Resend con un dominio propio) se cambia ahí, sin tocar el código.
+Los correos de avance los manda la app con `SMTP_USER` y `SMTP_PASS` (variables de Vercel, solo en
+producción; por defecto, Gmail): si cambia el remitente, cambiarlo también ahí.
 
-**Prueba de accesos:** `supabase/tests/accesos.sql` (73 verificaciones). Se corre con `execute_sql`
+**Prueba de accesos:** `supabase/tests/accesos.sql` (77 verificaciones). Se corre con `execute_sql`
 o pegándola en el SQL Editor de Supabase, y siempre deshace todo; tiene que terminar en `PRUEBAS OK`.
 No usa `DELETE`: el conector de Supabase pide confirmación para borrar y la rechaza. Correrla después de cada cambio en
 las reglas de acceso, y sumarle casos cuando se agreguen tablas o funciones.
@@ -208,7 +218,7 @@ siguiente y el vencimiento si corresponde. "Pedir este plan por WhatsApp" abre W
   que elija su contraseña. Estos datos se usan para personalizar la bienvenida y el formulario
   ("Hola, Ana. Arranquemos con Panadería Luna").
 - Lista de clientes con plan, plataforma, etapa, pendientes y mensajes sin leer.
-- Cambiar la etapa de la tienda y la fecha de entrega.
+- Cambiar la etapa de la tienda (avisándole al cliente) y la fecha de entrega; ver los avisos enviados.
 - Ver las respuestas del formulario.
 - Chat con cada cliente y gestión de los pedidos de cambios.
 - Cambiar plan y mantenimiento.

@@ -104,6 +104,8 @@ begin
     ('N borrador', null, null, null),
     ('N anterior a la cuenta', null, null, now() - interval '1 day'),
     ('N a futuro', null, null, now() + interval '1 day');
+  insert into public.novedades (titulo, cliente_id, publicada_at) values ('N solo c4', c4, now());
+  insert into public.correos (cliente_id, etapa, asunto, enviar_at) values (c1, 'diseno', 'Correo de c1', now());
   select id into nov_todos from public.novedades where titulo = 'N todos';
   select id into nov_ia from public.novedades where titulo = 'N IA';
 
@@ -599,6 +601,39 @@ begin
   if not ok or n <> 0 then fallos := fallos || 'c1 creó o editó una novedad'; end if;
   execute 'reset role';
 
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  ok := false;
+  begin
+    insert into public.correos (cliente_id, etapa, asunto, enviar_at) values (c1, 'diseno', 'x', now());
+  exception when insufficient_privilege then ok := true;
+  end;
+  select count(*) into n from public.correos;
+  if not ok or n <> 0 then fallos := fallos || 'c1 ve o crea correos'; end if;
+  v := v + 1;
+  ok := false;
+  begin
+    perform public.tomar_correos();
+  exception when insufficient_privilege then ok := true;
+  end;
+  if not ok then fallos := fallos || 'c1 pudo tomar la cola de correos'; end if;
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u4, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v := v + 1;
+  select count(*) into n from public.novedades where titulo = 'N solo c4';
+  select count(*) into n2 from public.novedades;
+  if n <> 1 or n2 <> 2 then fallos := fallos || format('c4 ve %s novedades, la suya=%s (esperado 2 y 1)', n2, n); end if;
+  execute 'reset role';
+
+  -- La cola entrega cada correo una sola vez.
+  v := v + 1;
+  select count(*) into n from public.tomar_correos() where asunto = 'Correo de c1';
+  select count(*) into n2 from public.tomar_correos() where asunto = 'Correo de c1';
+  if n <> 1 or n2 <> 0 then fallos := fallos || format('tomar_correos: %s y después %s (esperado 1 y 0)', n, n2); end if;
+
   -- c2 quedó en + IA (más arriba) y su tienda es Shopify: todos + Shopify + IA + Clientes o IA.
   perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
@@ -631,7 +666,7 @@ begin
   v := v + 1;
   select count(*) into n from public.novedades where titulo like 'N %';
   select count(*) into n2 from public.novedades_vistas where novedad_id = nov_todos;
-  if n <> 8 or n2 <> 1 then fallos := fallos || format('admin ve %s de 8 novedades y %s de 1 lecturas', n, n2); end if;
+  if n <> 9 or n2 <> 1 then fallos := fallos || format('admin ve %s de 9 novedades y %s de 1 lecturas', n, n2); end if;
   v := v + 1;
   begin
     insert into public.novedades (titulo) values ('N del admin');

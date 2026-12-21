@@ -34,7 +34,7 @@ async function Formulario({ params }: Pick<PageProps<"/admin/novedades/[id]">, "
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
   const [{ data: novedad }, { data: planes }, { data: tutoriales }] = await Promise.all([
-    supabase.from("novedades").select("*").eq("id", id).maybeSingle(),
+    supabase.from("novedades").select("*").eq("id", id).is("cliente_id", null).maybeSingle(),
     supabase.from("planes").select("id, nombre").order("orden"),
     supabase.from("tutoriales").select("id, titulo, publicado").order("titulo"),
   ]);

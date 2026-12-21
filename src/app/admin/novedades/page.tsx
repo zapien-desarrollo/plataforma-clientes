@@ -46,6 +46,8 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin/novedades">, "sear
     supabase
       .from("novedades")
       .select("id, titulo, planes, plataformas, publicada_at, novedades_vistas(vista_at)")
+      // Las de un solo cliente (avance de su tienda) se ven en su ficha.
+      .is("cliente_id", null)
       .order("publicada_at", { ascending: false, nullsFirst: true })
       .order("created_at", { ascending: false }),
     supabase.from("planes").select("id, nombre").order("orden"),

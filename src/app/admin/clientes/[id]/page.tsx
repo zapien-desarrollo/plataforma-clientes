@@ -11,6 +11,7 @@ import { fechaAr } from "@/lib/catalogo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { guardarCliente, reenviarInvitacion } from "../acciones";
+import { AvisosAvance } from "../avisos-avance";
 import { FormCliente } from "../form-cliente";
 import { PendientesCliente } from "../../pendientes/pendientes-cliente";
 import { BotonInvitacion } from "./boton-invitacion";
@@ -37,7 +38,7 @@ async function Ficha({ params, searchParams }: Pick<PageProps<"/admin/clientes/[
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const supabase = await createClient();
-  const [{ data: cliente }, { data: planes }, { data: pendientes }, { data: tutoriales }, { data: respuestas }] =
+  const [{ data: cliente }, { data: planes }, { data: pendientes }, { data: tutoriales }, { data: respuestas }, { data: correos }] =
     await Promise.all([
       supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
       supabase.from("planes").select("id, nombre").order("orden"),
@@ -48,6 +49,7 @@ async function Ficha({ params, searchParams }: Pick<PageProps<"/admin/clientes/[
         .order("orden"),
       supabase.from("tutoriales").select("id, titulo").order("titulo"),
       supabase.from("respuestas").select("valor, updated_at, preguntas(texto, orden)").eq("cliente_id", id),
+      supabase.from("correos").select("*").eq("cliente_id", id).order("created_at", { ascending: false }),
     ]);
   if (!cliente) notFound();
   const { count: sinLeer } = await supabase
@@ -93,6 +95,13 @@ async function Ficha({ params, searchParams }: Pick<PageProps<"/admin/clientes/[
           Pendientes
         </h2>
         <PendientesCliente clienteId={cliente.id} pendientes={pendientes ?? []} tutoriales={tutoriales ?? []} />
+      </section>
+
+      <section aria-labelledby="titulo-avisos" className="flex flex-col gap-4">
+        <h2 id="titulo-avisos" className="text-[1.25rem] font-semibold">
+          Avisos de avance
+        </h2>
+        <AvisosAvance correos={correos ?? []} />
       </section>
 
       <section aria-labelledby="titulo-respuestas" className="flex flex-col gap-4">
