@@ -129,6 +129,77 @@ export type Database = {
           },
         ]
       }
+      novedades: {
+        Row: {
+          created_at: string
+          enlace: string | null
+          id: string
+          planes: string[] | null
+          plataformas: Database["public"]["Enums"]["plataforma"][] | null
+          publicada_at: string | null
+          texto: string | null
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enlace?: string | null
+          id?: string
+          planes?: string[] | null
+          plataformas?: Database["public"]["Enums"]["plataforma"][] | null
+          publicada_at?: string | null
+          texto?: string | null
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enlace?: string | null
+          id?: string
+          planes?: string[] | null
+          plataformas?: Database["public"]["Enums"]["plataforma"][] | null
+          publicada_at?: string | null
+          texto?: string | null
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      novedades_vistas: {
+        Row: {
+          novedad_id: string
+          usuario_id: string
+          vista_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          novedad_id: string
+          usuario_id: string
+          vista_at?: string
+        }
+        Update: {
+          novedad_id?: string
+          usuario_id?: string
+          vista_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novedades_vistas_novedad_id_fkey"
+            columns: ["novedad_id"]
+            isOneToOne: false
+            referencedRelation: "novedades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "novedades_vistas_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pedidos_cambio: {
         Row: {
           cliente_id: string

@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BarraEtapas } from "@/components/cliente/barra-etapas";
 import { BienvenidaInicio } from "@/components/bienvenida/bienvenida-inicio";
+import { NovedadesInicio } from "@/components/novedades/novedades-inicio";
 import { Aviso } from "@/components/ui/aviso";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { fechaCorta } from "@/lib/catalogo";
 import { getMiCliente, getPendientesAbiertos } from "@/lib/cliente";
+import { getNovedades } from "@/lib/novedades";
 import { getPlanes } from "@/lib/planes";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
@@ -35,9 +37,10 @@ async function Contenido() {
   const publicada = cliente.etapa === "publicada";
   // Después de publicada también puede tener pendientes (por ejemplo, si sube de plan).
   const supabase = await createClient();
-  const [pendientes, planes, { data: perfil }] = await Promise.all([
+  const [pendientes, planes, novedades, { data: perfil }] = await Promise.all([
     getPendientesAbiertos(),
     getPlanes(),
+    getNovedades(),
     supabase.from("perfiles").select("bienvenida_vista_at").eq("id", usuario.id).maybeSingle(),
   ]);
   // El plan que cuenta (con la mensualidad sin activar, Tienda), igual que en Mi plan.
@@ -91,6 +94,8 @@ async function Contenido() {
           </div>
         </Card>
       )}
+
+      <NovedadesInicio nuevas={novedades.filter((n) => n.nueva)} />
 
       {publicada ? (
         <AccesosRapidos cliente={cliente} />

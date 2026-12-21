@@ -31,6 +31,7 @@ const ITEMS = [
   { href: "/admin/pedidos", texto: "Pedidos" },
   { href: "/admin/preguntas", texto: "Preguntas" },
   { href: "/admin/tutoriales", texto: "Tutoriales" },
+  { href: "/admin/novedades", texto: "Novedades" },
 ];
 
 async function MenuAdmin() {

@@ -3,6 +3,7 @@ import { Encabezado } from "@/components/marco/encabezado";
 import { MenuCuenta } from "@/components/marco/menu-cuenta";
 import { MenuSecciones, type ItemMenu } from "@/components/marco/menu-secciones";
 import { getMiCliente, getPendientesAbiertos } from "@/lib/cliente";
+import { getNovedades } from "@/lib/novedades";
 import { createClient } from "@/lib/supabase/server";
 
 export default function LayoutCliente({ children }: LayoutProps<"/">) {
@@ -28,7 +29,7 @@ export default function LayoutCliente({ children }: LayoutProps<"/">) {
 
 async function Menu() {
   const { cliente } = await getMiCliente();
-  const pendientes = await getPendientesAbiertos();
+  const [pendientes, novedades] = await Promise.all([getPendientesAbiertos(), getNovedades()]);
   const supabase = await createClient();
   const { count: sinLeer } = await supabase
     .from("mensajes")
@@ -42,6 +43,10 @@ async function Menu() {
     ...(cliente.etapa !== "publicada" || pendientes.length ? [{ href: "/pendientes", texto: "Pendientes" }] : []),
     { href: "/tutoriales", texto: "Tutoriales" },
     { href: "/soporte", texto: "Soporte", contador: sinLeer ?? 0, contadorTexto: "mensajes sin leer" },
+    // Aparece con la primera novedad que le toque.
+    ...(novedades.length
+      ? [{ href: "/novedades", texto: "Novedades", contador: novedades.filter((n) => n.nueva).length, contadorTexto: "sin leer" }]
+      : []),
   ];
   return <MenuSecciones raiz="/" items={items} />;
 }

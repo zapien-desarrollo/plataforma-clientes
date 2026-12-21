@@ -18,7 +18,7 @@ export function MenuSecciones({ items, raiz }: { items: ItemMenu[]; raiz: string
 
   return (
     <nav aria-label="Secciones">
-      <ul className="-mb-px flex gap-6 overflow-x-auto text-[0.92rem] font-medium">
+      <ul className="relative -mb-px flex gap-6 overflow-x-auto text-[0.92rem] font-medium">
         {items.map((item) => (
           <li key={item.href}>
             <Link

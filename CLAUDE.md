@@ -86,13 +86,14 @@ No crear proyectos, bases ni deploys de producción, ni cambiar dominios, sin co
 ## Base de datos
 
 Tablas en `public`: `planes`, `perfiles` (rol de cada usuario), `clientes` (un cliente = una tienda),
-`preguntas`, `respuestas`, `pendientes`, `tutoriales`, `mensajes`, `pedidos_cambio`. Bucket privado
+`preguntas`, `respuestas`, `pendientes`, `tutoriales`, `mensajes`, `pedidos_cambio`, `novedades`,
+`novedades_vistas`. Bucket privado
 `adjuntos` (10 MB por archivo, ruta `<cliente_id>/<archivo>`). Realtime activado en `mensajes`.
 
 **Todas las reglas de acceso están en `supabase/migrations/*_accesos.sql`.** Funciones internas
 (esquema `private`, no expuesto): `tiene_acceso`, `acceso_vence_el`, `orden_plan_efectivo`,
 `mi_contexto`, `mi_cliente_id`, `recurso_visible`, `es_staff`, `pregunta_aplica`, `pregunta_visible`,
-`faltan_respuestas`. Si cambia una regla de negocio
+`faltan_respuestas`, `novedad_visible`. Si cambia una regla de negocio
 (por ejemplo, los 30 días), se cambia ahí y en ningún otro lado.
 
 Funciones que usa la app (`supabase.rpc(...)`):
@@ -114,6 +115,11 @@ Cómo funciona:
 - Si cambian el plan, el mantenimiento, la plataforma o el tipo de trabajo y le faltan respuestas
   obligatorias, un trigger le abre (o reabre) el pendiente del formulario. Al subir de plan, la app
   le suma los pendientes del plan nuevo (`src/lib/pendientes-iniciales.ts`).
+- **Novedades:** avisos que el admin escribe y el cliente ve en Inicio al entrar, hasta que toca
+  "Entendido"; después quedan en `/novedades`. `publicada_at` null = borrador; volver a avisar =
+  `publicada_at` nuevo. El cliente recibe solo las de su plan y plataforma publicadas desde que tiene
+  cuenta (RLS). Los planes se eligen uno por uno (`planes`, null = todos), no por plan mínimo. Al guardar un tutorial publicado, el admin
+  puede armar el aviso con "Avisar a los clientes".
 - Los precios no se guardan en la plataforma (ni en la base ni en el repo): los cambios de plan se
   hablan con Zapien. En la base solo está qué incluye cada plan (`planes.incluye`).
 
@@ -124,7 +130,7 @@ Los mails salen por SMTP propio: el Gmail del dueño con una contraseña de apli
 panel de Supabase (Authentication → Emails → SMTP Settings), nunca en el repo. Para cambiar el remitente
 (por ejemplo, a Resend con un dominio propio) se cambia ahí, sin tocar el código.
 
-**Prueba de accesos:** `supabase/tests/accesos.sql` (61 verificaciones). Se corre con `execute_sql`
+**Prueba de accesos:** `supabase/tests/accesos.sql` (73 verificaciones). Se corre con `execute_sql`
 o pegándola en el SQL Editor de Supabase, y siempre deshace todo; tiene que terminar en `PRUEBAS OK`.
 No usa `DELETE`: el conector de Supabase pide confirmación para borrar y la rechaza. Correrla después de cada cambio en
 las reglas de acceso, y sumarle casos cuando se agreguen tablas o funciones.
@@ -184,6 +190,7 @@ del formulario, pendiente) guarda su **plan mínimo** y las **plataformas** a la
 | **Inicio** | Bienvenida con su nombre, el de su tienda y su plan. La primera vez se abre la bienvenida animada (`docs/BIENVENIDA.md`). El próximo paso arriba de todo y la etapa de la tienda en una barra de progreso. Una vez publicada, accesos rápidos: link a la tienda, al panel de administración y dominio. |
 | **Pendientes** | Formulario de datos, subir fotos de productos (botón a su carpeta de Drive + "Ya subí las fotos") y accesos para dar como colaborador. Solo mientras se arma la tienda; después sale del menú. |
 | **Tutoriales** | Videos de YouTube filtrados por plan y plataforma. Los de planes superiores, con candado. |
+| **Novedades** | Avisos de Zapien (videos nuevos, mejoras), con contador de sin leer. Aparece en el menú con la primera. |
 | **Soporte** | Chat con Zapien, con adjuntos y aviso de horario. Con mantenimiento, botón **"Pedir un cambio"**: el pedido queda marcado con estado (recibido, en curso, listo). |
 
 **Mi plan** va en el menú de la cuenta (arriba a la derecha): qué incluye su plan, qué suma el
@@ -205,6 +212,7 @@ siguiente y el vencimiento si corresponde. "Pedir este plan por WhatsApp" abre W
 - Ver las respuestas del formulario.
 - Chat con cada cliente y gestión de los pedidos de cambios.
 - Cambiar plan y mantenimiento.
+- Escribir, publicar, corregir y borrar novedades, y ver cuántos clientes las leyeron.
 - Cargar y editar tutoriales (link de YouTube, plan mínimo, plataformas) y las preguntas del formulario.
 
 ## Formulario de onboarding
