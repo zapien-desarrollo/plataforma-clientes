@@ -87,6 +87,70 @@ export type Database = {
           },
         ]
       }
+      correos: {
+        Row: {
+          asunto: string
+          cancelado_at: string | null
+          cliente_id: string
+          created_at: string
+          enviado_at: string | null
+          enviar_at: string
+          error: string | null
+          etapa: Database["public"]["Enums"]["etapa"]
+          id: string
+          intentos: number
+          novedad_id: string | null
+          texto: string
+          tomado_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asunto: string
+          cancelado_at?: string | null
+          cliente_id: string
+          created_at?: string
+          enviado_at?: string | null
+          enviar_at: string
+          error?: string | null
+          etapa: Database["public"]["Enums"]["etapa"]
+          id?: string
+          intentos?: number
+          novedad_id?: string | null
+          texto?: string
+          tomado_at?: string | null
+        }
+        Update: {
+          asunto?: string
+          cancelado_at?: string | null
+          cliente_id?: string
+          created_at?: string
+          enviado_at?: string | null
+          enviar_at?: string
+          error?: string | null
+          etapa?: Database["public"]["Enums"]["etapa"]
+          id?: string
+          intentos?: number
+          novedad_id?: string | null
+          texto?: string
+          tomado_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "correos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "correos_novedad_id_fkey"
+            columns: ["novedad_id"]
+            isOneToOne: false
+            referencedRelation: "novedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mensajes: {
         Row: {
           adjuntos: string[]
@@ -131,6 +195,7 @@ export type Database = {
       }
       novedades: {
         Row: {
+          cliente_id: string | null
           created_at: string
           enlace: string | null
           id: string
@@ -143,6 +208,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cliente_id?: string | null
           created_at?: string
           enlace?: string | null
           id?: string
@@ -154,6 +220,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cliente_id?: string | null
           created_at?: string
           enlace?: string | null
           id?: string
@@ -164,7 +231,15 @@ export type Database = {
           titulo?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "novedades_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       novedades_vistas: {
         Row: {
@@ -550,6 +625,17 @@ export type Database = {
           plan_minimo_nombre: string
           titulo: string
           youtube_id: string
+        }[]
+      }
+      tomar_correos: {
+        Args: { p_id?: string }
+        Returns: {
+          asunto: string
+          email: string
+          id: string
+          nombre: string
+          nombre_tienda: string
+          texto: string
         }[]
       }
     }

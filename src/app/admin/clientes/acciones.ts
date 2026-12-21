@@ -2,9 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { refresh, revalidatePath } from "next/cache";
+import { avisarAvance } from "@/lib/avisar-avance";
+import { ordenEtapa } from "@/lib/avance";
 import { requireStaff } from "@/lib/auth";
 import { ETAPAS, PLATAFORMAS, TIPOS_TRABAJO } from "@/lib/catalogo";
 import type { Database } from "@/lib/database.types";
+import { despacharCorreos } from "@/lib/correos";
 import { pendientesIniciales } from "@/lib/pendientes-iniciales";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -131,13 +134,17 @@ export async function guardarCliente(id: string, _prev: EstadoCliente, fd: FormD
   const supabase = await createClient();
   const { data: actual } = await supabase
     .from("clientes")
-    .select("usuario_id, plataforma, planes(orden)")
+    .select("usuario_id, plataforma, etapa, planes(orden)")
     .eq("id", id)
     .single();
   if (!actual) return { error: "Ese cliente ya no existe." };
   const formularioAbiertoAntes = await formularioAbierto(id);
 
   const { datos, errores, valores } = leerCliente(fd, { conEmail: !actual.usuario_id, conEtapa: true });
+  // Al pasar a una etapa siguiente, el formulario trae el aviso para el cliente (se puede no mandar).
+  const avanza = Boolean(datos.etapa) && ordenEtapa(datos.etapa!) > ordenEtapa(actual.etapa);
+  const aviso = avanza && fd.get("avisar") === "on" ? { titulo: texto(fd, "aviso_titulo"), texto: texto(fd, "aviso_texto") } : null;
+  if (aviso && !aviso.titulo) errores.aviso_titulo = "Escribí el título del aviso.";
   if (Object.keys(errores).length) return { errores, valores, error: "Revisá los campos marcados." };
 
   const { error } = await supabase.from("clientes").update(datos).eq("id", id);
@@ -170,9 +177,29 @@ export async function guardarCliente(id: string, _prev: EstadoCliente, fd: FormD
     avisos.push("Le pedimos los datos del formulario que le faltan.");
   }
 
+  const avisoAvance = await avisarAvance(supabase, id, actual.etapa, datos.etapa!, aviso);
+  if (avisoAvance) avisos.push(avisoAvance);
+
   revalidatePath("/admin");
   refresh();
   return { ok: ["Cambios guardados.", ...avisos].join(" ") };
+}
+
+/** Vuelve a mandar un correo de avance que falló. */
+export async function reintentarCorreo(id: string): Promise<EstadoCliente> {
+  await requireStaff();
+  const supabase = await createClient();
+  await supabase
+    .from("correos")
+    .update({ intentos: 0, tomado_at: null })
+    .eq("id", id)
+    .is("enviado_at", null)
+    .is("cancelado_at", null)
+    .not("error", "is", null);
+  await despacharCorreos(id).catch(console.error);
+  const { data } = await supabase.from("correos").select("enviado_at").eq("id", id).maybeSingle();
+  refresh();
+  return data?.enviado_at ? { ok: "Correo enviado." } : { error: "No salió." };
 }
 
 async function formularioAbierto(clienteId: string) {

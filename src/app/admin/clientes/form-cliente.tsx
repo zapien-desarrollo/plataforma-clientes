@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { BotonEnviar } from "@/components/ui/boton-enviar";
-import { Checkbox, Field, Input, Select } from "@/components/ui/field";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
+import { ordenEtapa, TEXTO_AVANCE } from "@/lib/avance";
 import { ETAPA_TEXTO, PLATAFORMA_TEXTO, TIPO_TRABAJO_TEXTO } from "@/lib/catalogo";
 import type { Database } from "@/lib/database.types";
 import type { EstadoCliente } from "./acciones";
@@ -36,6 +37,11 @@ export function FormCliente({ accion, planes, cliente, emailEditable, textoBoton
   const v = (campo: keyof Cliente) => estado?.valores?.[campo] ?? (cliente?.[campo] as string | null) ?? "";
   const err = (campo: string) => estado?.errores?.[campo];
   const mantenimiento = estado?.valores ? estado.valores.mantenimiento_activo === "on" : Boolean(cliente?.mantenimiento_activo);
+  // Al elegir una etapa siguiente aparece el aviso para el cliente.
+  const [etapaElegida, setEtapa] = useState<string>(cliente?.etapa ?? "formulario");
+  const avanza = Boolean(cliente) && ordenEtapa(etapaElegida) > ordenEtapa(cliente!.etapa);
+  const textoAvance = TEXTO_AVANCE[etapaElegida as Cliente["etapa"]];
+  const [avisar, setAvisar] = useState(true);
   // key: al guardar, el formulario se vuelve a montar con los valores nuevos.
   const key = JSON.stringify(estado?.valores ?? cliente ?? {});
 
@@ -108,7 +114,7 @@ export function FormCliente({ accion, planes, cliente, emailEditable, textoBoton
           <>
             <Field label="Etapa" required error={err("etapa")}>
               {(p) => (
-                <Select {...p} name="etapa" defaultValue={v("etapa")}>
+                <Select {...p} name="etapa" defaultValue={v("etapa")} onChange={(e) => setEtapa(e.target.value)}>
                   {Object.entries(ETAPA_TEXTO).map(([id, nombre]) => (
                     <option key={id} value={id}>
                       {nombre}
@@ -124,6 +130,27 @@ export function FormCliente({ accion, planes, cliente, emailEditable, textoBoton
             >
               {(p) => <Input {...p} name="fecha_entrega" type="date" defaultValue={v("fecha_entrega")} />}
             </Field>
+            {avanza && (
+              <div className="flex flex-col gap-4 rounded-brand bg-gold-soft p-5 sm:col-span-2">
+                <Checkbox
+                  name="avisar"
+                  label="Avisarle al cliente en la plataforma y por correo"
+                  hint="De lunes a viernes de 8 a 18 el correo sale al guardar. Si no, a las 8:00 del próximo día hábil."
+                  checked={avisar}
+                  onChange={(e) => setAvisar(e.target.checked)}
+                />
+                {avisar && (
+                  <div key={etapaElegida} className="flex flex-col gap-4">
+                    <Field label="Título del aviso" required error={err("aviso_titulo")} hint="También es el asunto del correo.">
+                      {(p) => <Input {...p} name="aviso_titulo" defaultValue={estado?.valores?.aviso_titulo ?? textoAvance.titulo} maxLength={150} />}
+                    </Field>
+                    <Field label="Texto del aviso">
+                      {(p) => <Textarea {...p} name="aviso_texto" defaultValue={estado?.valores?.aviso_texto ?? textoAvance.texto} maxLength={1000} />}
+                    </Field>
+                  </div>
+                )}
+              </div>
+            )}
             <Field label="Link de la tienda" error={err("url_tienda")}>
               {(p) => <Input {...p} name="url_tienda" type="url" defaultValue={v("url_tienda")} placeholder="https://" />}
             </Field>

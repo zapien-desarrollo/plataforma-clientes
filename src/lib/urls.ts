@@ -1,6 +1,12 @@
 import "server-only";
 import { headers } from "next/headers";
 
+/**
+ * Dirección pública de la plataforma, para los correos (se mandan sin un pedido del que sacarla).
+ * Si cambia, cambiarla también en private.despachar_correos() (base de datos).
+ */
+export const URL_PLATAFORMA = "https://plataforma-clientes-fawn.vercel.app";
+
 /** Dirección del sitio que atendió este pedido (producción, preview o local). */
 export async function origen(): Promise<string> {
   const h = await headers();

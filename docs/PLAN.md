@@ -101,10 +101,12 @@ Las decisiones de producto están en `CLAUDE.md`; acá va solo el orden de traba
       que lleva a `/ingresar`. Si la plataforma cambia de dirección, cambiar ese link.
 - [x] Novedades: avisos del admin que el cliente ve al entrar, con contador de sin leer, y
       "Avisar a los clientes" al guardar un tutorial.
+- [x] Avisos de avance: al cambiar la etapa, novedad para ese cliente y correo; fuera de horario sale a
+      las 8:00 del próximo día hábil.
 
 ## Para más adelante
 
-- Notificaciones por fuera de la plataforma (mail, WhatsApp o push).
+- Notificaciones por WhatsApp o push.
 - Pasar los mails a un servicio con dominio propio (por ejemplo, Resend); hoy salen por el Gmail del dueño.
 - Crear y compartir la carpeta de Drive de cada cliente de forma automática.
 - Integración con GoHighLevel.
